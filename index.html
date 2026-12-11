@@ -1,0 +1,3570 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="canopy">
+  <title>روزمرگی‌های طاها | باغچهٔ انگیزه، یادگیری و رشد</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Canopy earth strata) */
+      --background: #faf6ef;
+      --surface-container-low: #f0eae0;
+      --surface-container: #e8e0d2;
+      --surface-container-high: #ddd3c2;
+
+      /* Ink */
+      --on-surface: #2a302b;
+      --on-surface-variant: #4a524b;
+
+      /* Lines */
+      --outline: #737872;
+      --outline-variant: #cbc5b8;
+
+      /* Accents */
+      --primary: #366948;
+      --on-primary: #ffffff;
+      --primary-container: #d8efe0;
+      --on-primary-container: #1f4d30;
+      --secondary: #5c635c;
+      --tertiary: #8f5822;
+      --tertiary-container: #f2d4a7;
+      --on-tertiary-container: #6e3f0c;
+      --error: #b83230;
+      --on-error: #ffffff;
+      --error-container: #f9dedc;
+
+      /* Data series */
+      --data-1: #366948;
+      --data-2: #8f5822;
+      --data-3: #a85438;
+      --data-4: #4b6b78;
+      --data-context: #b5b0a3;
+      --data-1-fill: rgba(54, 105, 72, 0.15);
+      --data-3-fill: rgba(168, 84, 56, 0.12);
+
+      /* Semantic & focus */
+      --positive: #2d6a42;
+      --warning: #a0621d;
+      --focus: #366948;
+      --backdrop: rgb(42 48 43 / 0.36);
+
+      /* Fonts (Persian-first with Canopy voices) */
+      --font-headline: 'Vazirmatn', 'Literata', sans-serif;
+      --font-body: 'Vazirmatn', 'Nunito Sans', sans-serif;
+      --font-label: 'Vazirmatn', 'Geist Mono', monospace;
+      --font-num: 'Geist Mono', 'Vazirmatn', monospace;
+
+      /* Type scale (Dashboard / Hub) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.08rem + 0.6vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.78rem;
+
+      /* Spacing scale */
+      --space-2xs: 0.1875rem;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Shape */
+      --rounded-xs: 0.375rem;
+      --rounded: 0.625rem;
+      --rounded-lg: 1rem;
+      --rounded-xl: 1.25rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --shadow-soft: 0 4px 20px rgb(42 48 43 / 0.06);
+      --shadow-soft-hover: 0 8px 28px rgb(42 48 43 / 0.10);
+      --shadow-drawer: -12px 0 36px rgb(42 48 43 / 0.16);
+      --border-soft: 1px solid rgb(203 197 184 / 0.68);
+      --focus-glow: 0 0 0 3px rgb(54 105 72 / 0.28);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--focus-glow);
+    }
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+    p { margin: 0; }
+
+    /* Top Header Bar */
+    .site-header {
+      background-color: var(--surface-container-low);
+      border-bottom: var(--border-soft);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .header-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: auto minmax(220px, 1fr) auto;
+      align-items: end;
+      gap: var(--space-md);
+    }
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: var(--rounded);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .icon-btn:hover { background-color: var(--surface-container-high); }
+    .icon-btn:active { transform: scale(0.97); }
+
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: transparent;
+      border: 0;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      text-align: right;
+      min-height: 44px;
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+    .brand-btn:hover { background-color: var(--surface-container); }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--rounded);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.125rem;
+      color: var(--on-surface);
+      display: block;
+    }
+    .brand-sub {
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 600;
+      display: block;
+    }
+
+    /* Search box in header */
+    .search-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+      width: 100%;
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .search-input-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-icon-in {
+      position: absolute;
+      right: var(--space-md);
+      color: var(--secondary);
+      pointer-events: none;
+      display: inline-flex;
+    }
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) 2.6rem var(--space-sm) 2.5rem;
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+      background-color: var(--background);
+      color: var(--on-surface);
+      transition: background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .search-input:hover { background-color: var(--surface-container-low); }
+    .search-clear-btn {
+      position: absolute;
+      left: var(--space-xs);
+      width: 34px;
+      height: 34px;
+      border: 0;
+      background: transparent;
+      color: var(--secondary);
+      border-radius: var(--rounded-xs);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-clear-btn.is-visible { display: inline-flex; }
+    .search-results-panel {
+      position: absolute;
+      top: calc(100% + var(--space-xs));
+      right: 0;
+      left: 0;
+      background-color: var(--background);
+      border: var(--border-soft);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-soft-hover);
+      padding: var(--space-sm);
+      z-index: 60;
+      display: none;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+    .search-results-panel.is-open { display: block; }
+    .search-result-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border: 0;
+      border-radius: var(--rounded);
+      background: transparent;
+      text-align: right;
+      cursor: pointer;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .search-result-item:hover { background-color: var(--surface-container-low); }
+    .search-result-tag {
+      font-size: var(--label-size);
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .search-empty {
+      padding: var(--space-md);
+      text-align: center;
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: var(--label-size);
+      font-weight: 700;
+      border: 0;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+    .status-pill:hover { background-color: var(--surface-container-high); }
+
+    /* Drawer Navigation */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: var(--backdrop);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .nav-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(340px, 88vw);
+      background-color: var(--background);
+      border-left: var(--border-soft);
+      box-shadow: var(--shadow-drawer);
+      z-index: 100;
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      overflow-y: auto;
+      transform: translateX(105%);
+      transition: transform var(--dur-long) var(--ease-out);
+    }
+    .nav-drawer.is-open { transform: translateX(0); }
+    .drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--border-soft);
+    }
+    .drawer-group-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--tertiary);
+      margin-top: var(--space-xs);
+      margin-bottom: var(--space-xs);
+    }
+    .drawer-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .drawer-link {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 46px;
+      border: 0;
+      border-radius: var(--rounded);
+      background-color: transparent;
+      text-align: right;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .drawer-link:hover { background-color: var(--surface-container-low); }
+    .drawer-link.is-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+    }
+    .drawer-link-text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+    }
+    .drawer-link-sub {
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+      font-weight: 400;
+    }
+
+    /* Main Page Grid */
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1220px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Views */
+    .view-section {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-xl);
+      animation: fadeDrift var(--dur-long) var(--ease-out);
+    }
+    .view-section.is-active { display: flex; }
+
+    @keyframes fadeDrift {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Canopy Cards & Buttons */
+    .card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .card.is-leaf-highlight {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .card.is-interactive {
+      box-shadow: var(--shadow-soft);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .card.is-interactive:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-soft-hover);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      border: 0;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) { background-color: var(--on-primary-container); }
+    .btn-secondary {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover:not(:disabled) { background-color: var(--surface-container-high); }
+    .btn-ochre {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .btn-ochre:hover:not(:disabled) { background-color: var(--surface-container-high); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+      width: fit-content;
+    }
+    .badge-green {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .badge-ochre {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .badge-muted {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface-variant);
+    }
+
+    .kicker {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--tertiary);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .section-title {
+      font-size: var(--headline-size);
+      font-weight: 800;
+    }
+    .section-desc {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+
+    /* Canopy Almanac Strip */
+    .season-strip {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .season-cells {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .season-cell {
+      min-width: 38px;
+      height: 36px;
+      padding: 0 var(--space-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--rounded-xs);
+      border: 0;
+      background-color: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .season-cell:hover { transform: translateY(-1px); }
+    .season-cell.is-prep {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .season-cell.is-peak {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Home Hero & Asymmetric Top Grid */
+    .home-top-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .hero-card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-lg);
+    }
+    .hero-title {
+      font-size: var(--display-size);
+      font-weight: 800;
+      color: var(--on-surface);
+    }
+    .hero-copy {
+      color: var(--on-surface-variant);
+      font-size: 1.05rem;
+      max-width: 56ch;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .mini-stat {
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+    }
+    .mini-stat-val {
+      font-family: var(--font-num);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Motivational Quote Composer */
+    .quote-form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-sm);
+    }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+    }
+    .text-input, .select-input, .textarea-input {
+      width: 100%;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+      background-color: var(--background);
+      color: var(--on-surface);
+      min-height: 44px;
+    }
+    .select-input { padding-left: 2rem; }
+    .textarea-input { min-height: 84px; resize: vertical; }
+    .quote-feed {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      max-height: 250px;
+      overflow-y: auto;
+      padding-left: var(--space-xs);
+    }
+    .quote-item {
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .quote-item-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .like-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 36px;
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      border: 0;
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .like-btn.is-liked {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .inline-feedback {
+      font-size: 0.875rem;
+      font-weight: 600;
+      min-height: 1.4em;
+    }
+    .inline-feedback.is-ok { color: var(--positive); }
+    .inline-feedback.is-err { color: var(--error); }
+
+    /* Big Service Visual Cards Grid */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .service-card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-soft);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+      cursor: pointer;
+      border: 0;
+      text-align: right;
+      padding: 0;
+    }
+    .service-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-soft-hover);
+    }
+    .service-card.is-featured {
+      grid-column: span 2;
+      background-color: var(--surface-container);
+    }
+    .service-art {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: var(--surface-container);
+      overflow: hidden;
+      position: relative;
+    }
+    .service-card.is-featured .service-art {
+      aspect-ratio: 21 / 8;
+    }
+    .service-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .service-body {
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      flex: 1;
+      justify-content: space-between;
+    }
+    .service-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+    .service-desc {
+      color: var(--on-surface-variant);
+      font-size: 0.94rem;
+    }
+    .service-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-top: var(--space-xs);
+    }
+
+    /* Sub-view Header Banner */
+    .subview-banner {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.8fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+    .subview-art {
+      border-radius: var(--rounded);
+      overflow: hidden;
+      background-color: var(--surface-container);
+      aspect-ratio: 16 / 9;
+    }
+    .subview-art svg { width: 100%; height: 100%; display: block; }
+    .subview-title {
+      font-size: var(--display-size);
+      font-weight: 800;
+      margin-top: var(--space-xs);
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Two-column / Grid helpers */
+    .split-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Podcast Audio Studio */
+    .player-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .wave-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--space-xs);
+      height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      border-radius: var(--rounded);
+    }
+    .wave-bar {
+      flex: 1;
+      background-color: var(--primary);
+      border-radius: var(--rounded-full);
+      height: 25%;
+      transition: height var(--dur-short) var(--ease-out);
+    }
+    .sfx-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: var(--space-sm);
+    }
+
+    /* Filter Pill Row */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .filter-pill {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 0;
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+    .filter-pill:hover { background-color: var(--surface-container-high); }
+    .filter-pill.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Video Theater */
+    .video-screen {
+      background-color: var(--on-surface);
+      color: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .video-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background-color: var(--outline);
+      overflow: hidden;
+    }
+    .video-progress-fill {
+      height: 100%;
+      width: 35%;
+      background-color: var(--tertiary-container);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Mindmap SVG Container */
+    .mindmap-stage {
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+      min-height: 390px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .mindmap-stage svg {
+      width: 100%;
+      height: 390px;
+      display: block;
+    }
+    .mm-node-group { cursor: pointer; }
+    .mm-node-circle {
+      transition: transform var(--dur-short) var(--ease-out);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .mm-node-group:hover .mm-node-circle { transform: scale(1.06); }
+
+    /* Mirzakhani Study Lab */
+    .lab-subnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      background-color: var(--surface-container-low);
+      padding: var(--space-md);
+      border-radius: var(--rounded-lg);
+    }
+    .pomodoro-dial {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      background-color: var(--background);
+      border-radius: var(--rounded-lg);
+    }
+    .pomodoro-time {
+      font-family: var(--font-num);
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .leitner-boxes {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .leitner-box-tile {
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      text-align: center;
+      border-bottom: 3px solid var(--outline-variant);
+    }
+    .leitner-box-tile.is-current {
+      border-bottom-color: var(--primary);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .flashcard-stage {
+      background-color: var(--background);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: var(--space-md);
+      border: var(--border-soft);
+    }
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 280px;
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .interleave-timeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: var(--space-sm);
+    }
+    .interleave-block {
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+      font-weight: 700;
+    }
+    .interleave-block.tone-1 { background-color: var(--primary-container); color: var(--on-primary-container); }
+    .interleave-block.tone-2 { background-color: var(--tertiary-container); color: var(--on-tertiary-container); }
+    .interleave-block.tone-3 { background-color: var(--surface-container); color: var(--on-surface); }
+    .interleave-block.tone-4 { background-color: var(--surface-container-high); color: var(--on-surface); }
+
+    .blurting-compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: var(--space-md);
+    }
+    .compare-box {
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      border: var(--border-soft);
+    }
+
+    /* Footer */
+    .site-footer {
+      max-width: 1220px;
+      margin: var(--space-xl) auto var(--space-lg);
+      padding: var(--space-lg);
+      border-top: var(--border-soft);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .home-top-grid { grid-template-columns: 1fr; }
+      .service-card.is-featured { grid-column: span 1; }
+      .service-card.is-featured .service-art { aspect-ratio: 16 / 9; }
+      .subview-banner { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .header-inner {
+        grid-template-columns: 1fr;
+        gap: var(--space-sm);
+      }
+      .page-grid { padding: var(--space-md); }
+      .hero-card { padding: var(--space-lg); }
+      .hero-stats { grid-template-columns: 1fr; }
+      .quote-form-grid { grid-template-columns: 1fr; }
+      .leitner-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-cluster">
+        <button id="menu-toggle-btn" class="icon-btn" type="button" onclick="openDrawer()" aria-label="باز کردن منوی دسترسی سریع" aria-expanded="false">
+          <i data-lucide="menu" aria-hidden="true"></i>
+        </button>
+        <button class="brand-btn" type="button" onclick="navigateTo('home')">
+          <span class="brand-mark" aria-hidden="true">
+            <i data-lucide="sprout"></i>
+          </span>
+          <span>
+            <span class="brand-title">روزمرگی‌های طاها</span>
+            <span class="brand-sub">باغچهٔ انگیزه و یادگیری روزانه</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="search-wrap">
+        <label class="field-label" for="service-search-input">جستجوی خدمات، کتاب‌ها، اپیزودها و ابزارها</label>
+        <div class="search-input-row">
+          <span class="search-icon-in" aria-hidden="true"><i data-lucide="search" width="18" height="18"></i></span>
+          <input id="service-search-input" class="search-input" type="search" autocomplete="off" oninput="handleServiceSearch(this.value)" onfocus="handleServiceSearch(this.value)" placeholder="مثلاً: پادکست، کتاب، نقشه ذهنی، میرزاخانی...">
+          <button id="search-clear-btn" class="search-clear-btn" type="button" onclick="clearServiceSearch()" aria-label="پاک کردن جستجو">
+            <i data-lucide="x" width="16" height="16" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div id="search-results-panel" class="search-results-panel" role="listbox" aria-label="نتایج جستجو"></div>
+      </div>
+
+      <div class="header-actions">
+        <button id="back-home-btn" class="status-pill" type="button" onclick="navigateTo('home')" style="display: none;">
+          <i data-lucide="home" width="16" height="16" aria-hidden="true"></i>
+          <span>بازگشت به خانه</span>
+        </button>
+        <button class="status-pill" type="button" onclick="navigateTo('mirzakhani')">
+          <i data-lucide="sparkles" width="16" height="16" aria-hidden="true"></i>
+          <span>روش میرزاخانی</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Slide-out Navigation Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeDrawer()" aria-hidden="true"></div>
+  <aside id="nav-drawer" class="nav-drawer" aria-label="منوی کامل خدمات" aria-hidden="true">
+    <div class="drawer-top">
+      <div>
+        <span class="kicker">ناوبری سریع</span>
+        <h2>منوی روزمرگی‌های طاها</h2>
+      </div>
+      <button class="icon-btn" type="button" onclick="closeDrawer()" aria-label="بستن منو">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div>
+      <div class="drawer-group-label">صفحه اصلی</div>
+      <div class="drawer-nav-list">
+        <button class="drawer-link" data-nav="home" type="button" onclick="navigateFromDrawer('home')">
+          <i data-lucide="sprout" aria-hidden="true"></i>
+          <span class="drawer-link-text">
+            <span>خانه و تابلوی انگیزه</span>
+            <span class="drawer-link-sub">فضای سرسبز، جمله روز و فهرست خدمات</span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="drawer-group-label">رسانه و کتاب</div>
+      <div class="drawer-nav-list">
+        <button class="drawer-link" data-nav="podcast" type="button" onclick="navigateFromDrawer('podcast')">
+          <i data-lucide="mic" aria-hidden="true"></i>
+          <span class="drawer-link-text">
+            <span>پادکست درسیتا</span>
+            <span class="drawer-link-sub">اپیزودها و استودیوی صدای طاها</span>
+          </span>
+        </button>
+        <button class="drawer-link" data-nav="videos" type="button" onclick="navigateFromDrawer('videos')">
+          <i data-lucide="play-circle" aria-hidden="true"></i>
+          <span class="drawer-link-text">
+            <span>فیلم‌های آموزشی</span>
+            <span class="drawer-link-sub">ویدیوهای مفهومی به همراه دفترچه یادداشت</span>
+          </span>
+        </button>
+        <button class="drawer-link" data-nav="vlogs" type="button" onclick="navigateFromDrawer('vlogs')">
+          <i data-lucide="coffee" aria-hidden="true"></i>
+          <span class="drawer-link-text">
+            <span>ولاگ‌های کتابخور</span>
+            <span class="drawer-link-sub">حال‌وهوای کتابخانه و ثبت مطالعه روزانه</span>
+          </span>
+        </button>
+        <button class="drawer-link" data-nav="books" type="button" onclick="navigateFromDrawer('books')">
+          <i data-lucide="book-open" aria-hidden="true"></i>
+          <span class="drawer-link-text">
+            <span>معرفی کتاب</span>
+            <span class="drawer-link-sub">قفسهٔ پیشنهادهای طاها و کتاب‌یاب</span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="drawer-group-label">ابزارهای هوشمند و معرفی</div>
+      <div class="drawer-nav-list">
+        <button class="drawer-link" data-nav="mindmap" type="button" onclick="navigateFromDrawer('mindmap')">
+          <i data-lucide="network" aria-hidden="true"></i>
+          <span class="drawer-link-text">
+            <span>نقشه ذهنی</span>
+            <span class="drawer-link-sub">طراحی شاخه‌های ایده و یادگیری</span>
+          </span>
+        </button>
+        <button class="drawer-link" data-nav="mirzakhani" type="button" onclick="navigateFromDrawer('mirzakhani')">
+          <i data-lucide="brain" aria-hidden="true"></i>
+          <span class="drawer-link-text">
+            <span>چجوری مثل میرزاخانی درس بخونیم؟</span>
+            <span class="drawer-link-sub">تکنیک‌های علمی مطالعه و ابزارهای تمرکز</span>
+          </span>
+        </button>
+        <button class="drawer-link" data-nav="about" type="button" onclick="navigateFromDrawer('about')">
+          <i data-lucide="user-check" aria-hidden="true"></i>
+          <span class="drawer-link-text">
+            <span>درباره من</span>
+            <span class="drawer-link-sub">آشنایی با طاها و روتین روزانه</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="page-grid">
+
+    <!-- ==================== VIEW 1: HOME (CLEAN, GREEN, MOTIVATIONAL — NO STUDY METHODS) ==================== -->
+    <section id="view-home" class="view-section is-active" aria-label="صفحه اصلی">
+
+      <!-- Almanac Weekly Rhythm Strip -->
+      <div class="season-strip">
+        <div>
+          <span class="kicker">ریتم سبز هفتهٔ طاها</span>
+          <p id="rhythm-day-summary">شنبه: شروع پرانرژی هفته با یک فنجان چای و ورق زدن کتاب تازه</p>
+        </div>
+        <div class="season-cells" role="group" aria-label="انتخاب روز هفته">
+          <button class="season-cell is-peak" type="button" onclick="selectRhythmDay(0, this)">شنبه</button>
+          <button class="season-cell is-prep" type="button" onclick="selectRhythmDay(1, this)">۱شنبه</button>
+          <button class="season-cell" type="button" onclick="selectRhythmDay(2, this)">۲شنبه</button>
+          <button class="season-cell is-peak" type="button" onclick="selectRhythmDay(3, this)">۳شنبه</button>
+          <button class="season-cell is-prep" type="button" onclick="selectRhythmDay(4, this)">۴شنبه</button>
+          <button class="season-cell" type="button" onclick="selectRhythmDay(5, this)">۵شنبه</button>
+          <button class="season-cell is-peak" type="button" onclick="selectRhythmDay(6, this)">جمعه</button>
+        </div>
+      </div>
+
+      <!-- Asymmetric Hero + Motivational Quote Composer -->
+      <div class="home-top-grid">
+        <article class="hero-card">
+          <div>
+            <span class="badge badge-green">خوش اومدی به پاتوق درس و حال خوب</span>
+            <h1 class="hero-title" style="margin-top: var(--space-sm);">هر روز یک برگِ تازه برای یادگیری و رشد!</h1>
+            <p class="hero-copy" style="margin-top: var(--space-md);">
+              سلام! من طاها هستم. اینجا باغچهٔ کوچک روزمرگی‌های من برای درس خواندن با لبخند، گوش دادن به پادکست، تماشای فیلم‌های آموزشی و کشف کتاب‌های خوبه. هر بخشی رو که دوست داری باز کن و مسیر امروزت رو بساز.
+            </p>
+          </div>
+
+          <div class="hero-stats">
+            <div class="mini-stat">
+              <span class="field-label">تعداد بخش‌ها</span>
+              <span class="mini-stat-val">۷</span>
+              <span class="drawer-link-sub">فضای تعاملی کامل</span>
+            </div>
+            <div class="mini-stat">
+              <span class="field-label">جمله‌های ثبت‌شده</span>
+              <span id="home-quotes-count" class="mini-stat-val">۳</span>
+              <span class="drawer-link-sub">انرژی مثبت بازدیدکنندگان</span>
+            </div>
+            <div class="mini-stat">
+              <span class="field-label">کتاب‌های معرفی‌شده</span>
+              <span class="mini-stat-val">۶</span>
+              <span class="drawer-link-sub">به انتخاب طاها</span>
+            </div>
+          </div>
+
+          <div class="player-controls">
+            <button class="btn btn-primary" type="button" onclick="navigateTo('mirzakhani')">
+              <i data-lucide="compass" width="18" height="18" aria-hidden="true"></i>
+              <span>ورود به تب چجوری مثل میرزاخانی درس بخونیم؟</span>
+            </button>
+            <button class="btn btn-secondary" type="button" onclick="navigateTo('podcast')">
+              <i data-lucide="headphones" width="18" height="18" aria-hidden="true"></i>
+              <span>شنیدن پادکست درسیتا</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Single Pale-leaf Highlight Card on Home: Interactive Motivational Quote Box -->
+        <article class="card is-leaf-highlight is-interactive">
+          <div>
+            <span class="badge badge-ochre">دیوارکوب انگیزه روز</span>
+            <h2 class="section-title" style="margin-top: var(--space-xs);">جملهٔ انگیزشی روز خودت رو بنویس</h2>
+            <p style="font-size: 0.92rem; margin-top: var(--space-2xs);">
+              یک جملهٔ کوتاه که امروز به خودت و بقیه بچه‌ها انرژی می‌ده بنویس تا روی تابلو بمونه.
+            </p>
+          </div>
+
+          <form onsubmit="submitDailyQuote(event)" style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <div class="quote-form-grid">
+              <div class="input-group">
+                <label class="field-label" for="quote-author-input">نام شما (اختیاری)</label>
+                <input id="quote-author-input" class="text-input" type="text" maxlength="32" placeholder="مثلاً: سارا، علی، هم‌کلاسی...">
+              </div>
+              <div class="input-group">
+                <label class="field-label" for="quote-mood-input">حال‌وهوای جمله</label>
+                <select id="quote-mood-input" class="select-input">
+                  <option value="امید و شروع">امید و شروع</option>
+                  <option value="پشتکار و تلاش">پشتکار و تلاش</option>
+                  <option value="آرامش و لبخند">آرامش و لبخند</option>
+                  <option value="عشق به کشف">عشق به کشف</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label class="field-label" for="quote-text-input">جمله انگیزشی امروز شما</label>
+              <textarea id="quote-text-input" class="textarea-input" maxlength="220" placeholder="مثلاً: قدم‌های کوچک ولی پیوسته، بزرگ‌ترین قله‌ها رو می‌سازن..."></textarea>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm);">
+              <button class="btn btn-primary" type="submit">
+                <i data-lucide="send" width="16" height="16" aria-hidden="true"></i>
+                <span>ثبت جمله روی تابلو</span>
+              </button>
+              <span id="quote-feedback" class="inline-feedback" aria-live="polite"></span>
+            </div>
+          </form>
+
+          <div id="quote-feed-list" class="quote-feed" aria-label="جمله‌های انگیزشی ثبت‌شده"></div>
+        </article>
+      </div>
+
+      <!-- Large Visual Cards for All 7 Tabs -->
+      <section aria-labelledby="services-heading">
+        <div class="section-head" style="margin-bottom: var(--space-md);">
+          <div>
+            <span class="kicker">انتخاب مسیر</span>
+            <h2 id="services-heading" class="section-title">خدمات و بخش‌های اصلی وب‌سایت</h2>
+          </div>
+          <p class="section-desc">روی هر کارت کلیک کن تا بخش کامل و اختصاصی همان موضوع باز شود.</p>
+        </div>
+
+        <div class="services-grid">
+
+          <!-- Card 1: Podcast Darsita -->
+          <button class="service-card" type="button" onclick="navigateTo('podcast')">
+            <div class="service-art">
+              <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="360" height="190" fill="var(--surface-container)"/>
+                <circle cx="290" cy="48" r="56" fill="var(--primary-container)" opacity="0.85"/>
+                <circle cx="72" cy="150" r="68" fill="var(--tertiary-container)" opacity="0.55"/>
+                <!-- Studio desk -->
+                <rect x="30" y="142" width="300" height="16" rx="8" fill="var(--tertiary)"/>
+                <!-- Sound waves -->
+                <path d="M90 95 Q110 60 130 95 T170 95" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round" opacity="0.5"/>
+                <path d="M210 95 Q230 50 250 95 T285 95" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round" opacity="0.5"/>
+                <!-- Microphone stand and capsule -->
+                <rect x="174" y="102" width="12" height="40" rx="4" fill="var(--on-surface)"/>
+                <rect x="155" y="136" width="50" height="8" rx="4" fill="var(--on-surface)"/>
+                <rect x="160" y="42" width="40" height="62" rx="20" fill="var(--primary)"/>
+                <line x1="168" y1="62" x2="192" y2="62" stroke="var(--primary-container)" stroke-width="3" stroke-linecap="round"/>
+                <line x1="168" y1="74" x2="192" y2="74" stroke="var(--primary-container)" stroke-width="3" stroke-linecap="round"/>
+                <line x1="168" y1="86" x2="192" y2="86" stroke="var(--primary-container)" stroke-width="3" stroke-linecap="round"/>
+                <!-- Leaf accent -->
+                <path d="M62 128 C62 102, 88 94, 96 118 C82 126, 70 130, 62 128 Z" fill="var(--primary)"/>
+              </svg>
+            </div>
+            <div class="service-body">
+              <div>
+                <span class="badge badge-green">صوتی و گفت‌وگویی</span>
+                <h3 class="service-title" style="margin-top: var(--space-xs);">پادکست درسیتا</h3>
+                <p class="service-desc">اپیزودهای پرانرژی طاها و دستیار هوش مصنوعی با افکت‌های صوتی جذاب.</p>
+              </div>
+              <span class="service-cta">شنیدن اپیزودها <i data-lucide="arrow-left" width="16" height="16" aria-hidden="true"></i></span>
+            </div>
+          </button>
+
+          <!-- Card 2: Educational Videos -->
+          <button class="service-card" type="button" onclick="navigateTo('videos')">
+            <div class="service-art">
+              <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="360" height="190" fill="var(--surface-container)"/>
+                <circle cx="80" cy="40" r="46" fill="var(--primary-container)"/>
+                <!-- Monitor frame -->
+                <rect x="58" y="30" width="244" height="132" rx="14" fill="var(--on-surface)"/>
+                <rect x="70" y="42" width="220" height="100" rx="8" fill="var(--primary)"/>
+                <!-- Graph / Geometry inside screen -->
+                <path d="M90 124 Q145 55 190 95 T270 62" fill="none" stroke="var(--tertiary-container)" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="180" cy="92" r="22" fill="var(--background)" opacity="0.92"/>
+                <polygon points="175,82 175,102 192,92" fill="var(--tertiary)"/>
+                <!-- Monitor base -->
+                <rect x="160" y="162" width="40" height="10" fill="var(--secondary)"/>
+                <rect x="135" y="170" width="90" height="8" rx="4" fill="var(--on-surface-variant)"/>
+              </svg>
+            </div>
+            <div class="service-body">
+              <div>
+                <span class="badge badge-ochre">تماشا و یادداشت</span>
+                <h3 class="service-title" style="margin-top: var(--space-xs);">فیلم‌های آموزشی</h3>
+                <p class="service-desc">آموزش‌های مفهومی ریاضی، فیزیک و مهارت یادگیری همراه با دفترچه یادداشت.</p>
+              </div>
+              <span class="service-cta">ورود به سالن نمایش <i data-lucide="arrow-left" width="16" height="16" aria-hidden="true"></i></span>
+            </div>
+          </button>
+
+          <!-- Card 3: Bookworm Vlogs -->
+          <button class="service-card" type="button" onclick="navigateTo('vlogs')">
+            <div class="service-art">
+              <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="360" height="190" fill="var(--surface-container)"/>
+                <!-- Window sunlight -->
+                <rect x="210" y="18" width="115" height="96" rx="12" fill="var(--primary-container)"/>
+                <path d="M235 114 C235 72, 270 55, 290 78 C295 55, 318 68, 316 114 Z" fill="var(--primary)" opacity="0.65"/>
+                <!-- Warm desk -->
+                <rect x="28" y="128" width="304" height="44" rx="10" fill="var(--tertiary-container)"/>
+                <!-- Open book -->
+                <path d="M72 130 C100 116, 128 118, 146 130 L146 154 C126 144, 98 144, 72 154 Z" fill="var(--background)"/>
+                <path d="M220 130 C192 116, 164 118, 146 130 L146 154 C166 144, 194 144, 220 154 Z" fill="var(--surface-container-low)"/>
+                <!-- Tea mug -->
+                <rect x="255" y="102" width="36" height="32" rx="6" fill="var(--tertiary)"/>
+                <path d="M291 109 C304 109, 304 127, 291 127" fill="none" stroke="var(--tertiary)" stroke-width="4"/>
+                <path d="M266 92 Q272 82 266 72" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M278 92 Q284 82 278 72" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="service-body">
+              <div>
+                <span class="badge badge-green">حال‌وهوای آرام مطالعه</span>
+                <h3 class="service-title" style="margin-top: var(--space-xs);">ولاگ‌های کتابخور</h3>
+                <p class="service-desc">روزمرگی‌های کتابخانه، نوشیدنی گرم و صدای آرامش‌بخش مطالعه همراه هم.</p>
+              </div>
+              <span class="service-cta">همراهی در ولاگ <i data-lucide="arrow-left" width="16" height="16" aria-hidden="true"></i></span>
+            </div>
+          </button>
+
+          <!-- Card 4: Book Recommendations -->
+          <button class="service-card" type="button" onclick="navigateTo('books')">
+            <div class="service-art">
+              <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="360" height="190" fill="var(--surface-container)"/>
+                <rect x="50" y="148" width="260" height="14" rx="5" fill="var(--tertiary)"/>
+                <!-- Books on shelf -->
+                <rect x="76" y="54" width="34" height="94" rx="5" fill="var(--primary)"/>
+                <rect x="114" y="40" width="38" height="108" rx="5" fill="var(--tertiary-container)"/>
+                <rect x="156" y="64" width="32" height="84" rx="5" fill="var(--data-4)"/>
+                <rect x="192" y="46" width="36" height="102" rx="5" fill="var(--primary-container)"/>
+                <rect x="234" y="60" width="30" height="88" rx="5" transform="rotate(-10 234 148)" fill="var(--data-3)"/>
+                <!-- Potted sprout beside books -->
+                <rect x="278" y="114" width="28" height="34" rx="4" fill="var(--on-surface-variant)"/>
+                <path d="M292 114 L292 88" stroke="var(--primary)" stroke-width="3"/>
+                <ellipse cx="282" cy="90" rx="10" ry="6" transform="rotate(-20 282 90)" fill="var(--primary)"/>
+                <ellipse cx="302" cy="86" rx="10" ry="6" transform="rotate(20 302 86)" fill="var(--primary)"/>
+              </svg>
+            </div>
+            <div class="service-body">
+              <div>
+                <span class="badge badge-ochre">قفسهٔ برگزیده‌ها</span>
+                <h3 class="service-title" style="margin-top: var(--space-xs);">معرفی کتاب</h3>
+                <p class="service-desc">بهترین کتاب‌های علمی، داستانی و زندگی‌نامه به انتخاب و نقد کوتاه طاها.</p>
+              </div>
+              <span class="service-cta">باز کردن کتابخانه <i data-lucide="arrow-left" width="16" height="16" aria-hidden="true"></i></span>
+            </div>
+          </button>
+
+          <!-- Card 5: Mind Map -->
+          <button class="service-card" type="button" onclick="navigateTo('mindmap')">
+            <div class="service-art">
+              <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="360" height="190" fill="var(--surface-container)"/>
+                <path d="M180 95 L96 48 M180 95 L268 48 M180 95 L88 142 M180 95 L270 142" stroke="var(--primary)" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="180" cy="95" r="32" fill="var(--primary)"/>
+                <circle cx="96" cy="48" r="20" fill="var(--tertiary-container)"/>
+                <circle cx="268" cy="48" r="20" fill="var(--primary-container)"/>
+                <circle cx="88" cy="142" r="20" fill="var(--primary-container)"/>
+                <circle cx="270" cy="142" r="20" fill="var(--tertiary-container)"/>
+                <circle cx="180" cy="95" r="10" fill="var(--background)"/>
+              </svg>
+            </div>
+            <div class="service-body">
+              <div>
+                <span class="badge badge-green">ابزار تعاملی ایده‌پردازی</span>
+                <h3 class="service-title" style="margin-top: var(--space-xs);">نقشه ذهنی</h3>
+                <p class="service-desc">شاخه‌های یادگیریت رو مرتب کن، ایده اضافه کن و خروجی نقشه رو ذخیره کن.</p>
+              </div>
+              <span class="service-cta">طراحی نقشه ذهنی <i data-lucide="arrow-left" width="16" height="16" aria-hidden="true"></i></span>
+            </div>
+          </button>
+
+          <!-- Card 6: About Me -->
+          <button class="service-card" type="button" onclick="navigateTo('about')">
+            <div class="service-art">
+              <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="360" height="190" fill="var(--surface-container)"/>
+                <circle cx="180" cy="95" r="70" fill="var(--primary-container)"/>
+                <!-- Stylized friendly student portrait -->
+                <circle cx="180" cy="80" r="28" fill="var(--tertiary-container)"/>
+                <path d="M152 72 C158 46, 204 46, 208 74 C194 64, 166 64, 152 72 Z" fill="var(--on-surface)"/>
+                <!-- Glasses -->
+                <circle cx="169" cy="82" r="8" fill="none" stroke="var(--on-surface)" stroke-width="2.5"/>
+                <circle cx="191" cy="82" r="8" fill="none" stroke="var(--on-surface)" stroke-width="2.5"/>
+                <line x1="177" y1="82" x2="183" y2="82" stroke="var(--on-surface)" stroke-width="2.5"/>
+                <!-- Shoulders -->
+                <path d="M132 152 C136 120, 224 120, 228 152 Z" fill="var(--primary)"/>
+                <!-- Sparkles -->
+                <circle cx="96" cy="58" r="6" fill="var(--tertiary)"/>
+                <circle cx="268" cy="126" r="8" fill="var(--primary)"/>
+              </svg>
+            </div>
+            <div class="service-body">
+              <div>
+                <span class="badge badge-muted">آشنایی نزدیک</span>
+                <h3 class="service-title" style="margin-top: var(--space-xs);">درباره من</h3>
+                <p class="service-desc">قصهٔ طاها، علایق علمی، برنامه روزانه و ارسال پیام مستقیم به من.</p>
+              </div>
+              <span class="service-cta">آشنایی با طاها <i data-lucide="arrow-left" width="16" height="16" aria-hidden="true"></i></span>
+            </div>
+          </button>
+
+          <!-- Card 7 (Featured): How to Study Like Mirzakhani -->
+          <button class="service-card is-featured" type="button" onclick="navigateTo('mirzakhani')">
+            <div class="service-art">
+              <svg viewBox="0 0 680 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="680" height="220" fill="var(--primary-container)"/>
+                <!-- Geometric hyperbolic & notebook curves inspired by Maryam Mirzakhani -->
+                <path d="M40 185 Q180 35 340 120 T640 50" fill="none" stroke="var(--primary)" stroke-width="4" opacity="0.45"/>
+                <path d="M40 155 Q200 190 360 80 T640 140" fill="none" stroke="var(--tertiary)" stroke-width="3" opacity="0.5"/>
+                <!-- Giant notebook sheet on floor/desk -->
+                <rect x="190" y="34" width="300" height="156" rx="14" fill="var(--background)"/>
+                <line x1="340" y1="34" x2="340" y2="190" stroke="var(--outline-variant)" stroke-width="2"/>
+                <!-- Geometric diagrams & shapes drawn on pages -->
+                <circle cx="262" cy="96" r="34" fill="none" stroke="var(--primary)" stroke-width="3"/>
+                <polygon points="262,62 292,114 232,114" fill="var(--tertiary-container)" opacity="0.8"/>
+                <path d="M368 72 L458 72 M368 96 L444 96 M368 120 L462 120" stroke="var(--on-surface-variant)" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="426" cy="148" r="18" fill="var(--primary)"/>
+                <path d="M419 148 L424 153 L434 142" fill="none" stroke="var(--on-primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="service-body">
+              <div>
+                <span class="badge badge-green">تب اختصاصی و آزمایشگاه کامل مطالعه</span>
+                <h3 class="service-title" style="margin-top: var(--space-xs);">چجوری مثل میرزاخانی درس بخونیم؟</h3>
+                <p class="service-desc">تمام تکنیک‌های علمی هک کردن مغز: تایمر پومودورو، آزمایشگاه فاینمن، بازیابی فعال و بلورتینگ، مرور فاصله‌دار، جعبه لایتنر و برنامه‌ریز ترکیبی یکجا در همین بخش!</p>
+              </div>
+              <span class="service-cta">باز کردن آزمایشگاه مطالعه <i data-lucide="arrow-left" width="16" height="16" aria-hidden="true"></i></span>
+            </div>
+          </button>
+
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== VIEW 2: PODCAST DARSITA ==================== -->
+    <section id="view-podcast" class="view-section" aria-label="پادکست درسیتا">
+      <div class="subview-banner">
+        <div>
+          <span class="badge badge-green">پادکست دانش‌آموزی</span>
+          <h1 class="subview-title">پادکست دَرسیتا — درس خوندن با طاها</h1>
+          <p class="section-desc">
+            اینجا من (طاها، دانش‌آموز پرانرژی) کنار دستیار هوش مصنوعیِ شوخ‌طبع و عاشق یادگیری، درباره دغدغه‌های واقعی درس خواندن، انگیزه و تجربه‌های روزمره گپ می‌زنیم.
+          </p>
+        </div>
+        <div class="subview-art">
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="360" height="190" fill="var(--primary-container)"/>
+            <circle cx="180" cy="95" r="64" fill="var(--background)"/>
+            <rect x="164" y="50" width="32" height="58" rx="16" fill="var(--primary)"/>
+            <rect x="175" y="108" width="10" height="28" fill="var(--on-surface)"/>
+            <rect x="155" y="132" width="50" height="8" rx="4" fill="var(--on-surface)"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <!-- Audio Studio Player -->
+        <article class="card is-leaf-highlight">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <span class="badge badge-ochre">پخش‌کننده استودیو درسیتا</span>
+            <span id="podcast-speed-badge" class="badge badge-muted">سرعت <bdi dir="ltr">1x</bdi></span>
+          </div>
+          <h2 id="podcast-now-title">قسمت اول: چطور صبح‌ها با شوق بیدار شیم؟</h2>
+          <p id="podcast-now-desc">گفت‌وگوی طاها و دستیار هوش مصنوعی دربارهٔ چیدن میز مطالعهٔ سبز و ساختن عادت‌های کوچک.</p>
+
+          <div class="wave-bars" id="podcast-wave" aria-hidden="true">
+            <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+            <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+            <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+            <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+          </div>
+
+          <div class="player-controls">
+            <button id="podcast-play-btn" class="btn btn-primary" type="button" onclick="togglePodcastPlayback()">
+              <i data-lucide="play" width="18" height="18" aria-hidden="true"></i>
+              <span>پخش شبیه‌ساز صوتی</span>
+            </button>
+            <button class="btn btn-secondary" type="button" onclick="cyclePodcastSpeed()">
+              <span>تغییر سرعت</span>
+            </button>
+            <button class="btn btn-ochre" type="button" onclick="navigateTo('mirzakhani')">
+              <span>ابزارهای عملی مطالعه</span>
+            </button>
+          </div>
+          <span id="podcast-status-msg" class="inline-feedback is-ok" aria-live="polite">آمادهٔ پخش</span>
+        </article>
+
+        <!-- Soundboard SFX -->
+        <article class="card">
+          <span class="kicker">افکت‌های صوتی زندهٔ پادکست</span>
+          <h2>ساوندبورد استودیو درسیتا</h2>
+          <p class="section-desc">افکت‌های صوتی بخش‌های مختلف پادکست رو خودت امتحان کن و بشنو:</p>
+          <div class="sfx-grid">
+            <button class="btn btn-secondary" type="button" onclick="playPodcastSfx('intro')">موزیک شاد شروع</button>
+            <button class="btn btn-secondary" type="button" onclick="playPodcastSfx('boing')">افکت تعجب</button>
+            <button class="btn btn-secondary" type="button" onclick="playPodcastSfx('tick')">تیک‌تاک ساعت</button>
+            <button class="btn btn-secondary" type="button" onclick="playPodcastSfx('ding')">زنگ افکار</button>
+            <button class="btn btn-secondary" type="button" onclick="playPodcastSfx('flip')">ورق زدن سریع</button>
+            <button class="btn btn-secondary" type="button" onclick="playPodcastSfx('applause')">تشویق پایانی</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Episodes List + Listener Prompt -->
+      <div class="split-2">
+        <article class="card">
+          <span class="kicker">آرشیو اپیزودها</span>
+          <h2>قسمت‌های پادکست درسیتا</h2>
+          <div id="podcast-episodes-list" style="display: flex; flex-direction: column; gap: var(--space-sm);"></div>
+        </article>
+
+        <article class="card">
+          <span class="kicker">مشارکت شنوندگان</span>
+          <h2>سؤال یا ایده برای قسمت بعدی</h2>
+          <form onsubmit="submitPodcastIdea(event)" style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <div class="input-group">
+              <label class="field-label" for="podcast-idea-input">موضوع پیشنهادی شما برای طاها و هوش مصنوعی</label>
+              <textarea id="podcast-idea-input" class="textarea-input" placeholder="مثلاً: درباره مدیریت استرس روز قبل از آزمون صحبت کنید..."></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">ارسال به استودیو درسیتا</button>
+            <span id="podcast-idea-msg" class="inline-feedback" aria-live="polite"></span>
+          </form>
+          <div id="podcast-ideas-feed" style="display: flex; flex-direction: column; gap: var(--space-xs);"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: EDUCATIONAL VIDEOS ==================== -->
+    <section id="view-videos" class="view-section" aria-label="فیلم‌های آموزشی">
+      <div class="subview-banner">
+        <div>
+          <span class="badge badge-ochre">ویدیوهای مفهومی</span>
+          <h1 class="subview-title">فیلم‌های آموزشی طاها</h1>
+          <p class="section-desc">ویدیوهای کوتاه و شهودی برای اینکه مفاهیم سختِ ریاضی، فیزیک و حل مسئله مثل آب خوردن جا بیفتند.</p>
+        </div>
+        <div class="subview-art">
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="360" height="190" fill="var(--tertiary-container)"/>
+            <rect x="65" y="34" width="230" height="122" rx="14" fill="var(--on-surface)"/>
+            <circle cx="180" cy="95" r="28" fill="var(--primary)"/>
+            <polygon points="173,82 173,108 195,95" fill="var(--on-primary)"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="pill-row" role="group" aria-label="فیلتر موضوعات فیلم">
+        <button class="filter-pill is-active" type="button" onclick="filterVideos('همه', this)">همه فیلم‌ها</button>
+        <button class="filter-pill" type="button" onclick="filterVideos('ریاضی', this)">ریاضی و منطق</button>
+        <button class="filter-pill" type="button" onclick="filterVideos('فیزیک', this)">فیزیک مفهومی</button>
+        <button class="filter-pill" type="button" onclick="filterVideos('مهارت', this)">مهارت حل مسئله</button>
+      </div>
+
+      <div class="split-2">
+        <!-- Video Theater -->
+        <article class="card">
+          <div class="video-screen">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span id="video-player-cat" class="badge badge-ochre">ریاضی</span>
+              <span id="video-player-dur" style="font-family: var(--font-num);">14:20</span>
+            </div>
+            <div>
+              <h2 id="video-player-title" style="color: var(--background); margin-bottom: var(--space-xs);">رازهای هندسه و رسم شکل‌های هوشمند</h2>
+              <p id="video-player-summary" style="color: var(--outline-variant); font-size: 0.92rem;">چطور قبل از نوشتن فرمول، صورت مسئله را روی کاغذ مجسم کنیم.</p>
+            </div>
+            <div>
+              <div class="video-progress-track">
+                <div id="video-progress-fill" class="video-progress-fill"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-sm);">
+                <button id="video-play-toggle" class="btn btn-primary" type="button" onclick="toggleVideoSimulate()">
+                  <i data-lucide="play" width="16" height="16" aria-hidden="true"></i>
+                  <span>شروع پخش</span>
+                </button>
+                <span id="video-time-label" style="font-family: var(--font-num); font-size: 0.85rem;">05:00 / 14:20</span>
+              </div>
+            </div>
+          </div>
+          <div class="pill-row" id="video-chapters-row"></div>
+        </article>
+
+        <!-- Synchronized Study Notes -->
+        <article class="card">
+          <span class="kicker">یادداشت‌برداری هم‌زمان</span>
+          <h2>دفترچه یادداشت این فیلم</h2>
+          <form onsubmit="saveVideoNote(event)" style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <div class="input-group">
+              <label class="field-label" for="video-note-input">نکتهٔ کلیدی که از این فیلم یاد گرفتی</label>
+              <textarea id="video-note-input" class="textarea-input" placeholder="مثلاً: همیشه قبل از حل معادله، دامنه‌اش رو چک کن..."></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">ذخیره نکته با برچسب زمان</button>
+            <span id="video-note-msg" class="inline-feedback" aria-live="polite"></span>
+          </form>
+          <div id="video-notes-list" style="display: flex; flex-direction: column; gap: var(--space-xs);"></div>
+        </article>
+      </div>
+
+      <div id="videos-grid" class="card-grid"></div>
+    </section>
+
+    <!-- ==================== VIEW 4: BOOKWORM VLOGS ==================== -->
+    <section id="view-vlogs" class="view-section" aria-label="ولاگ‌های کتابخور">
+      <div class="subview-banner">
+        <div>
+          <span class="badge badge-green">مطالعه و آرامش</span>
+          <h1 class="subview-title">ولاگ‌های کتابخور</h1>
+          <p class="section-desc">همراه شدن با روزهای کتاب‌خوانی، چیدمان میز مطالعهٔ سبز، و یک ابزار ثبت صفحه‌های مطالعهٔ روزانه خودت.</p>
+        </div>
+        <div class="subview-art">
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="360" height="190" fill="var(--primary-container)"/>
+            <rect x="65" y="122" width="230" height="24" rx="8" fill="var(--tertiary)"/>
+            <rect x="110" y="90" width="90" height="32" rx="4" fill="var(--background)"/>
+            <rect x="225" y="84" width="38" height="38" rx="6" fill="var(--primary)"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <!-- Ambient Study Companion -->
+        <article class="card is-leaf-highlight">
+          <span class="badge badge-ochre">هم‌نشین صوتی کتابخانه</span>
+          <h2>فضای صوتی آرامش‌بخش مطالعه</h2>
+          <p>می‌تونی صدای ملایم نسیم باغچه و باران رو روشن کنی و هم‌زمان با تماشای ولاگ‌ها، کتاب خودت رو بخونی.</p>
+          <div class="player-controls">
+            <button id="ambient-sound-btn" class="btn btn-primary" type="button" onclick="toggleAmbientSound()">
+              <i data-lucide="volume-2" width="18" height="18" aria-hidden="true"></i>
+              <span>روشن کردن صدای نسیم باغچه</span>
+            </button>
+          </div>
+          <span id="ambient-status" class="inline-feedback" aria-live="polite">صدا خاموش است</span>
+        </article>
+
+        <!-- Daily Page Logger -->
+        <article class="card">
+          <span class="kicker">ردیاب کتاب‌خوانی امروز</span>
+          <h2>امروز چند صفحه کتاب خواندی؟</h2>
+          <form onsubmit="addPagesRead(event)" style="display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-sm);">
+            <div class="input-group" style="flex: 1; min-width: 140px;">
+              <label class="field-label" for="pages-read-input">تعداد صفحات جدید</label>
+              <input id="pages-read-input" class="text-input" type="number" min="1" max="500" value="15">
+            </div>
+            <button class="btn btn-primary" type="submit">افزودن به آمار امروز</button>
+          </form>
+          <div>
+            <p style="font-weight: 700;">مجموع امروز: <span id="pages-total-val" style="font-family: var(--font-num); color: var(--primary);">0</span> از ۵۰ صفحه هدف</p>
+            <div class="video-progress-track" style="margin-top: var(--space-xs); background-color: var(--surface-container-high);">
+              <div id="pages-progress-bar" class="video-progress-fill" style="width: 0%; background-color: var(--primary);"></div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div id="vlogs-grid" class="card-grid"></div>
+    </section>
+
+    <!-- ==================== VIEW 5: BOOK RECOMMENDATIONS ==================== -->
+    <section id="view-books" class="view-section" aria-label="معرفی کتاب">
+      <div class="subview-banner">
+        <div>
+          <span class="badge badge-ochre">کتابخانهٔ طاها</span>
+          <h1 class="subview-title">معرفی کتاب‌های الهام‌بخش</h1>
+          <p class="section-desc">کتاب‌هایی که دیدگاهت رو به دنیا، ریاضی، علم و زندگی باز می‌کنند. وضعیت مطالعهٔ هر کتاب رو برای خودت علامت بزن.</p>
+        </div>
+        <div class="subview-art">
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="360" height="190" fill="var(--surface-container-high)"/>
+            <rect x="85" y="45" width="42" height="105" rx="6" fill="var(--primary)"/>
+            <rect x="135" y="32" width="46" height="118" rx="6" fill="var(--tertiary)"/>
+            <rect x="190" y="55" width="40" height="95" rx="6" fill="var(--data-4)"/>
+            <rect x="238" y="42" width="44" height="108" rx="6" fill="var(--primary-container)"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Smart Book Finder -->
+      <article class="card is-leaf-highlight">
+        <span class="badge badge-ochre">پیشنهاد سریع</span>
+        <h2>کتاب‌یاب حال‌وهوای امروز</h2>
+        <div style="display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-md);">
+          <div class="input-group" style="flex: 1; min-width: 200px;">
+            <label class="field-label" for="book-mood-select">الان چه حسی داری؟</label>
+            <select id="book-mood-select" class="select-input">
+              <option value="کنجکاوی علمی">کنجکاوی علمی و ریاضی</option>
+              <option value="داستان و خیال">داستان و سفر ذهنی</option>
+              <option value="انگیزه و سرگذشت">انگیزه و زندگی‌نامه دانشمندان</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" type="button" onclick="recommendBook()">پیشنهاد کتاب بده</button>
+        </div>
+        <p id="book-recommend-result" style="font-weight: 700;"></p>
+      </article>
+
+      <div class="pill-row" role="group" aria-label="فیلتر ژانر کتاب">
+        <button class="filter-pill is-active" type="button" onclick="filterBooks('همه', this)">همه کتاب‌ها</button>
+        <button class="filter-pill" type="button" onclick="filterBooks('علمی و ریاضی', this)">علمی و ریاضی</button>
+        <button class="filter-pill" type="button" onclick="filterBooks('رمان و داستان', this)">رمان و داستان</button>
+        <button class="filter-pill" type="button" onclick="filterBooks('زندگی‌نامه', this)">زندگی‌نامه</button>
+      </div>
+
+      <div id="books-grid" class="card-grid"></div>
+    </section>
+
+    <!-- ==================== VIEW 6: MIND MAP ==================== -->
+    <section id="view-mindmap" class="view-section" aria-label="نقشه ذهنی">
+      <div class="subview-banner">
+        <div>
+          <span class="badge badge-green">نظم‌دهی دیداری ایده‌ها</span>
+          <h1 class="subview-title">نقشه ذهنی تعاملی</h1>
+          <p class="section-desc">روی هر گره کلیک کن تا نکاتش رو ببینی یا شاخه‌های جدید به نقشهٔ ذهنی خودت اضافه کنی و فایل متنی‌اش رو دانلود کنی.</p>
+        </div>
+        <div class="subview-art">
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="360" height="190" fill="var(--primary-container)"/>
+            <line x1="180" y1="95" x2="95" y2="55" stroke="var(--primary)" stroke-width="3"/>
+            <line x1="180" y1="95" x2="265" y2="55" stroke="var(--primary)" stroke-width="3"/>
+            <line x1="180" y1="95" x2="95" y2="135" stroke="var(--primary)" stroke-width="3"/>
+            <line x1="180" y1="95" x2="265" y2="135" stroke="var(--primary)" stroke-width="3"/>
+            <circle cx="180" cy="95" r="28" fill="var(--primary)"/>
+            <circle cx="95" cy="55" r="18" fill="var(--tertiary-container)"/>
+            <circle cx="265" cy="55" r="18" fill="var(--background)"/>
+            <circle cx="95" cy="135" r="18" fill="var(--background)"/>
+            <circle cx="265" cy="135" r="18" fill="var(--tertiary-container)"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <article class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <h2>بوم نقشه ذهنی</h2>
+            <button class="btn btn-secondary" type="button" onclick="exportMindmapText()">
+              <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+              <span>دانلود خلاصه نقشه</span>
+            </button>
+          </div>
+          <div id="mindmap-stage" class="mindmap-stage"></div>
+        </article>
+
+        <div style="display: flex; flex-direction: column; gap: var(--space-lg);">
+          <article class="card is-leaf-highlight">
+            <span class="badge badge-ochre">جزئیات گره انتخاب‌شده</span>
+            <h2 id="mm-selected-title">مسیر رشد و یادگیری</h2>
+            <p id="mm-selected-desc">روی یکی از دایره‌های نقشه کلیک کن تا توضیح و اقدام عملی آن نمایش داده شود.</p>
+          </article>
+
+          <article class="card">
+            <span class="kicker">سفارشی‌سازی نقشه</span>
+            <h3>افزودن شاخهٔ جدید</h3>
+            <form onsubmit="addMindmapNode(event)" style="display: flex; flex-direction: column; gap: var(--space-sm);">
+              <div class="input-group">
+                <label class="field-label" for="mm-new-title">عنوان شاخه یا موضوع</label>
+                <input id="mm-new-title" class="text-input" type="text" maxlength="26" placeholder="مثلاً: المپیاد ریاضی، زبان انگلیسی...">
+              </div>
+              <div class="input-group">
+                <label class="field-label" for="mm-new-note">یادداشت کوتاه برای این شاخه</label>
+                <input id="mm-new-note" class="text-input" type="text" maxlength="120" placeholder="مثلاً: روزی ۲۰ دقیقه حل معمای خلاقانه">
+              </div>
+              <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+                <button class="btn btn-primary" type="submit">اضافه کردن به نقشه</button>
+                <button class="btn btn-secondary" type="button" onclick="resetCustomMindmap(this)">بازنشانی شاخه‌های من</button>
+              </div>
+              <span id="mm-feedback" class="inline-feedback" aria-live="polite"></span>
+            </form>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 7: ABOUT ME ==================== -->
+    <section id="view-about" class="view-section" aria-label="درباره من">
+      <div class="subview-banner">
+        <div>
+          <span class="badge badge-green">شناخت بیشتر</span>
+          <h1 class="subview-title">سلام! من طاها هستم</h1>
+          <p class="section-desc">
+            دانش‌آموز تیزهوشانی و پرانرژی که عاشق کشف ایده‌های علمی، کتاب‌خواندن، ساختن پادکست دَرسیتا و طراحی ابزارهایی است که درس خواندن رو از یک اجبار خسته‌کننده به یک بازی شاد تبدیل کنه.
+          </p>
+        </div>
+        <div class="subview-art">
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="360" height="190" fill="var(--primary-container)"/>
+            <circle cx="180" cy="78" r="32" fill="var(--tertiary-container)"/>
+            <path d="M126 160 C130 122, 230 122, 234 160 Z" fill="var(--primary)"/>
+            <circle cx="168" cy="78" r="8" fill="none" stroke="var(--on-surface)" stroke-width="2.5"/>
+            <circle cx="192" cy="78" r="8" fill="none" stroke="var(--on-surface)" stroke-width="2.5"/>
+            <line x1="176" y1="78" x2="184" y2="78" stroke="var(--on-surface)" stroke-width="2.5"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <article class="card">
+          <span class="kicker">یک روز معمولی</span>
+          <h2>برنامهٔ روزمرگی طاها</h2>
+          <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <div class="quote-item">
+              <strong>۰۶:۳۰ — بیداری و هوای تازه</strong>
+              <span class="section-desc">نوشیدن آب، مرتب کردن میز و خواندن ۱۵ صفحه کتاب غیردرسی.</span>
+            </div>
+            <div class="quote-item">
+              <strong>۰۷:۳۰ تا ۱۴:۳۰ — مدرسه و پرسشگری</strong>
+              <span class="section-desc">یادداشت‌برداری فعال در کلاس و گفت‌وگو با دوستان درباره مسائل جالب.</span>
+            </div>
+            <div class="quote-item">
+              <strong>۱۶:۰۰ تا ۱۸:۳۰ — مطالعه عمیق و حل مسئله</strong>
+              <span class="section-desc">استفاده از آزمایشگاه علمی مطالعه (تب ویژه میرزاخانی) بدون حواس‌پرتی گوشی.</span>
+            </div>
+            <div class="quote-item">
+              <strong>۱۹:۳۰ تا ۲۱:۰۰ — ضبط پادکست درسیتا و ولاگ</strong>
+              <span class="section-desc">ایده‌پردازی با دستیار هوش مصنوعی و تولید محتوای انگیزشی برای بچه‌ها.</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card is-leaf-highlight">
+          <span class="badge badge-ochre">دفتر مهمان</span>
+          <h2>پیام مستقیم برای طاها</h2>
+          <form onsubmit="submitAboutMessage(event)" style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <div class="input-group">
+              <label class="field-label" for="about-sender-input">نام شما</label>
+              <input id="about-sender-input" class="text-input" type="text" placeholder="نام یا نام مستعار">
+            </div>
+            <div class="input-group">
+              <label class="field-label" for="about-msg-input">پیام، سؤال یا دلگرمی شما</label>
+              <textarea id="about-msg-input" class="textarea-input" placeholder="پیامت رو اینجا بنویس..."></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">ارسال پیام</button>
+            <span id="about-feedback" class="inline-feedback" aria-live="polite"></span>
+          </form>
+          <div id="about-messages-feed" style="display: flex; flex-direction: column; gap: var(--space-xs);"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 8: HOW TO STUDY LIKE MIRZAKHANI (ALL 7 PDF METHODS EXCLUSIVELY HERE!) ==================== -->
+    <section id="view-mirzakhani" class="view-section" aria-label="چجوری مثل میرزاخانی درس بخونیم؟">
+      <div class="subview-banner">
+        <div>
+          <span class="badge badge-green">آزمایشگاه انحصاری تکنیک‌های مطالعه</span>
+          <h1 class="subview-title">چجوری مثل میرزاخانی درس بخونیم؟</h1>
+          <p class="section-desc">
+            مریم میرزاخانی همیشه با آرامش، نقاشی کشیدنِ مفاهیم روی کاغذهای بزرگ و صبر علمی به عمق مسائل نفوذ می‌کرد. اینجا دقیقاً تمام ۷ ابزار سِرّی و علمیِ مطالعه از فایل راهنمای پادکست درسیتا برای هک کردن مغز و دو برابر کردن عمق یادگیری در نصف زمان در اختیارت قرار گرفته است.
+          </p>
+        </div>
+        <div class="subview-art">
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="360" height="190" fill="var(--primary-container)"/>
+            <path d="M25 150 Q120 30 200 105 T335 45" fill="none" stroke="var(--primary)" stroke-width="4"/>
+            <rect x="95" y="42" width="170" height="110" rx="10" fill="var(--background)"/>
+            <circle cx="150" cy="96" r="24" fill="none" stroke="var(--tertiary)" stroke-width="3"/>
+            <polygon points="150,72 172,110 128,110" fill="var(--primary-container)"/>
+            <line x1="192" y1="80" x2="245" y2="80" stroke="var(--on-surface)" stroke-width="3" stroke-linecap="round"/>
+            <line x1="192" y1="98" x2="236" y2="98" stroke="var(--on-surface-variant)" stroke-width="3" stroke-linecap="round"/>
+            <line x1="192" y1="116" x2="245" y2="116" stroke="var(--primary)" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Sub-navigation pills inside Mirzakhani Lab -->
+      <nav class="lab-subnav" aria-label="پرش به تکنیک‌های مطالعه">
+        <button class="filter-pill is-active" type="button" onclick="scrollLabSection('lab-pomodoro', this)">۱. پومودورو</button>
+        <button class="filter-pill" type="button" onclick="scrollLabSection('lab-feynman', this)">۲. روش فاینمن</button>
+        <button class="filter-pill" type="button" onclick="scrollLabSection('lab-recall-blurting', this)">۳ و ۴. بازیابی فعال و بلورتینگ</button>
+        <button class="filter-pill" type="button" onclick="scrollLabSection('lab-spaced-leitner', this)">۵ و ۶. مرور فاصله‌دار و جعبه لایتنر</button>
+        <button class="filter-pill" type="button" onclick="scrollLabSection('lab-interleaving', this)">۷. تکنیک ترکیبی (Interleaving)</button>
+      </nav>
+
+      <!-- Quick Diagnostic Helper -->
+      <article class="card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-md);">
+          <div style="flex: 1; min-width: 240px;">
+            <span class="kicker">قطب‌نمای سریع</span>
+            <h2>الان با چه چالشی روبه‌رو هستی؟</h2>
+          </div>
+          <div class="input-group" style="flex: 1; min-width: 230px;">
+            <label class="field-label" for="mirza-challenge-select">چالش فعلی من</label>
+            <select id="mirza-challenge-select" class="select-input" onchange="recommendStudyTool(this.value)">
+              <option value="start">مغزم قفل کرده و نمی‌تونم شروع کنم</option>
+              <option value="understand">نمی‌دونم واقعاً فهمیدم یا فقط حفظ کردم</option>
+              <option value="recall">بعد از ۴ ساعت روخوانی، همه‌چیز ریست می‌شه</option>
+              <option value="forget">چیزهایی که هفته پیش خوندم یادم رفته</option>
+              <option value="bored">از خوندن یک درسِ تکراری خسته شدم</option>
+            </select>
+          </div>
+        </div>
+        <p id="mirza-challenge-advice" style="font-weight: 700; color: var(--primary);">
+          پیشنهاد علمی: تایمر پومودورو رو روی ۲۵ دقیقه بذار و گوشی رو دور کن تا قفل شروع بشکنه!
+        </p>
+      </article>
+
+      <!-- 1. POMODORO -->
+      <article id="lab-pomodoro" class="card is-leaf-highlight">
+        <div class="split-2">
+          <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <span class="badge badge-ochre">تکنیک ۱ — شکستن قفل شروع</span>
+            <h2>تکنیک پومودورو (<bdi dir="ltr">Pomodoro</bdi>)</h2>
+            <p>
+              «پومودورو» به ایتالیایی یعنی «گوجه‌فرنگی»؛ چون ابداع‌کننده‌اش از یک تایمر آشپزخانه به شکل گوجه استفاده می‌کرد. وقتی می‌بینیم ۲ ساعت باید درس بخونیم مغز قفل می‌کنه؛ ولی با قانون <strong>۲۵ دقیقه تمرکز کامل</strong> (بدون گوشی و حواس‌پرتی) + <strong>۵ دقیقه استراحت مطلق</strong>، مغز اطلاعات رو دسته‌بندی می‌کنه و خسته نمی‌شه.
+            </p>
+            <p>
+              بعد از <strong>۴ تا پومودورو</strong>، یک استراحت طولانی <strong>۱۵ تا ۳۰ دقیقه‌ای</strong> جایزه داری!
+            </p>
+            <div class="pill-row">
+              <button class="filter-pill is-active" type="button" onclick="setPomodoroMode('focus', 25, this)">تمرکز ۲۵ دقیقه</button>
+              <button class="filter-pill" type="button" onclick="setPomodoroMode('short', 5, this)">استراحت ۵ دقیقه</button>
+              <button class="filter-pill" type="button" onclick="setPomodoroMode('long', 20, this)">جایزه ۴ پومودورو (۲۰ دقیقه)</button>
+            </div>
+          </div>
+
+          <div class="pomodoro-dial">
+            <span id="pomo-mode-label" class="badge badge-green">حالت تمرکز عمیق</span>
+            <div id="pomo-display" class="pomodoro-time"><bdi dir="ltr">25:00</bdi></div>
+            <div class="player-controls">
+              <button id="pomo-start-btn" class="btn btn-primary" type="button" onclick="togglePomodoro()">شروع تایمر</button>
+              <button class="btn btn-secondary" type="button" onclick="resetPomodoro()">ریست</button>
+              <button class="btn btn-ochre" type="button" onclick="completePomodoroManual()">ثبت ۱ پومودورو کامل</button>
+            </div>
+            <p style="font-weight: 700;">تعداد پومودوروهای تکمیل‌شده امروز: <span id="pomo-count" style="font-family: var(--font-num); color: var(--primary);">0</span> / ۴ (تا استراحت بزرگ)</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. FEYNMAN TECHNIQUE -->
+      <article id="lab-feynman" class="card">
+        <span class="kicker">تکنیک ۲ — سنجش فهم واقعی</span>
+        <h2>روش فاینمن (<bdi dir="ltr">Feynman Technique</bdi>)</h2>
+        <p class="section-desc">
+          ریچارد فاینمن، فیزیک‌دان نوبلیست می‌گفت: «اگر نتونی یک مطلب رو به زبان ساده توضیح بدی، یعنی خودت هم هنوز خوب نفهمیدیش!» فرض کن جلوی آینه ایستادی و داری فرمول یا درس رو جوری توضیح می‌دی که انگار به یک <strong>کودک ۱۲ ساله</strong> یاد می‌دی. هر جا وسط توضیح تپق زدی، دقیقاً همون‌جا نقطهٔ کورِ فهمِ توئه و باید برگردی همون بخش کتاب رو بخونی.
+        </p>
+
+        <div class="split-2">
+          <form onsubmit="saveFeynmanNote(event)" style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <div class="input-group">
+              <label class="field-label" for="feynman-topic-input">موضوع یا فرمولی که می‌خواهی ساده توضیح دهی</label>
+              <input id="feynman-topic-input" class="text-input" type="text" placeholder="مثلاً: قانون اول نیوتن یا مفهوم مشتق">
+            </div>
+            <div class="input-group">
+              <label class="field-label" for="feynman-explain-input">توضیح به زبان ساده برای یک دانش‌آموز ۱۲ ساله</label>
+              <textarea id="feynman-explain-input" class="textarea-input" placeholder="بدون کلمات کتابی و سخت بنویس..."></textarea>
+            </div>
+            <div class="input-group">
+              <label class="field-label" for="feynman-gap-input">نقطهٔ کور (کجاش تپق زدی یا هنوز برات گنگه؟)</label>
+              <input id="feynman-gap-input" class="text-input" type="text" placeholder="مثلاً: تفاوت جرم و وزن رو دقیق بلد نبودم">
+            </div>
+            <button class="btn btn-primary" type="submit">ثبت در دفترچه فاینمن</button>
+            <span id="feynman-feedback" class="inline-feedback" aria-live="polite"></span>
+          </form>
+
+          <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <h3>تمرین‌های ثبت‌شده فاینمن</h3>
+            <div id="feynman-list" style="display: flex; flex-direction: column; gap: var(--space-xs);"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3 & 4. ACTIVE RECALL & BLURTING -->
+      <article id="lab-recall-blurting" class="card">
+        <span class="kicker">تکنیک ۳ و ۴ — وزنه زدنِ واقعی برای مغز</span>
+        <h2>بازیابی فعال (<bdi dir="ltr">Active Recall</bdi>) و تکنیک بلورتینگ (<bdi dir="ltr">Blurting</bdi>)</h2>
+        <p class="section-desc">
+          روخوانی دوباره و هایلایت صورتی و زرد از روی کتاب مثل اینه که توی بدنسازی فقط به وزنه نگاه کنی! اما <strong>بازیابی فعال</strong> یعنی وزنه زدن واقعی: کتاب رو ببندی و مغزت رو مجبور کنی اطلاعات رو بیرون بکشه. در <strong>تکنیک بلورتینگ</strong> یک پاراگراف رو می‌خونی، کتاب رو می‌بندی، روی یک برگه سفید هر چی تو ذهنته سریع و بدون خط‌خوردگی می‌نویسی و بعد با کتاب چک می‌کنی تا جاافتادگی‌ها معلوم بشه.
+        </p>
+
+        <div class="split-2">
+          <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <div class="input-group">
+              <label class="field-label" for="blurt-passage-select">متن تمرینی را انتخاب کن</label>
+              <select id="blurt-passage-select" class="select-input" onchange="loadBlurtPassage(this.value)">
+                <option value="0">زیست‌شناسی: فتوسنتز و کلروپلاست</option>
+                <option value="1">فیزیک: انرژی جنبشی و پتانسیل</option>
+                <option value="2">ریاضی: ویژگی‌های عدد اول و تجزیه</option>
+              </select>
+            </div>
+
+            <div id="blurt-source-box" class="compare-box">
+              <span class="badge badge-green">گام ۱: با دقت بخوان</span>
+              <p id="blurt-source-text" style="margin-top: var(--space-sm);"></p>
+            </div>
+
+            <div class="player-controls">
+              <button id="blurt-hide-btn" class="btn btn-primary" type="button" onclick="toggleBlurtSource(false)">کتاب رو ببند و بلورتینگ رو شروع کن</button>
+              <button id="blurt-show-btn" class="btn btn-secondary" type="button" onclick="toggleBlurtSource(true)">مقایسه با کتاب</button>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <div class="input-group">
+              <label class="field-label" for="blurt-sheet-input">گام ۲: برگهٔ سفید بلورتینگ (سریع و بدون خط‌خوردگی بنویس)</label>
+              <textarea id="blurt-sheet-input" class="textarea-input" style="min-height: 140px;" placeholder="کتاب رو که بستی، هر چی یادت مونده رو تندتند بنویس..."></textarea>
+            </div>
+            <button class="btn btn-ochre" type="button" onclick="checkBlurtingRecall()">چک کردن کلمات کلیدی جاافتاده</button>
+            <div id="blurt-result-box" class="compare-box" style="display: none;"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 5 & 6. SPACED REPETITION & LEITNER -->
+      <article id="lab-spaced-leitner" class="card">
+        <span class="kicker">تکنیک ۵ و ۶ — پادزهر منحنی فراموشی</span>
+        <h2>مرور فاصله‌دار (<bdi dir="ltr">Spaced Repetition</bdi>) و جعبه لایتنر (<bdi dir="ltr">Leitner</bdi>)</h2>
+        <p class="section-desc">
+          مغز انسان منطق داره: اگر از یک مطلب دوباره استفاده نکنی، فکر می‌کنه بی‌ارزشه و پاکش می‌کنه (منحنی فراموشی). پادزهرش مرور در فواصل طلایی <strong>روز اول، روز سوم، روز هفتم و روز چهاردهم (<bdi dir="ltr">1, 3, 7, 14</bdi>)</strong> همراه با جعبه لایتنر است تا درست قبل از فراموشی، حافظه بلندمدت شارژ بشه.
+        </p>
+
+        <div class="split-2">
+          <!-- Forgetting Curve Chart -->
+          <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <h3>نمودار منحنی فراموشی در برابر مرور فاصله‌دار</h3>
+            <div class="chart-box">
+              <canvas id="forgetting-curve-chart" aria-label="نمودار درصد ماندگاری حافظه با و بدون مرور فاصله‌دار"></canvas>
+            </div>
+          </div>
+
+          <!-- Interactive Leitner Box -->
+          <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <h3>تمرین زندهٔ جعبه لایتنر (۴ خانه)</h3>
+            <div class="leitner-boxes">
+              <div class="leitner-box-tile is-current">
+                <span class="field-label">خانه ۱ (روز ۱)</span>
+                <strong id="l-box-1" style="font-family: var(--font-num);">0</strong> کارت
+              </div>
+              <div class="leitner-box-tile">
+                <span class="field-label">خانه ۲ (روز ۳)</span>
+                <strong id="l-box-2" style="font-family: var(--font-num);">0</strong> کارت
+              </div>
+              <div class="leitner-box-tile">
+                <span class="field-label">خانه ۳ (روز ۷)</span>
+                <strong id="l-box-3" style="font-family: var(--font-num);">0</strong> کارت
+              </div>
+              <div class="leitner-box-tile">
+                <span class="field-label">خانه ۴ (روز ۱۴)</span>
+                <strong id="l-box-4" style="font-family: var(--font-num);">0</strong> کارت
+              </div>
+            </div>
+
+            <div class="flashcard-stage">
+              <span id="leitner-card-badge" class="badge badge-ochre">خانه ۱</span>
+              <h4 id="leitner-card-q" style="font-size: 1.15rem;">پرسش کارت</h4>
+              <p id="leitner-card-a" style="display: none; color: var(--primary); font-weight: 700;"></p>
+              <div class="player-controls">
+                <button class="btn btn-secondary" type="button" onclick="flipLeitnerCard()">نمایش / پنهان کردن پاسخ</button>
+                <button class="btn btn-primary" type="button" onclick="answerLeitner(true)">بلد بودم (خانه بعدی)</button>
+                <button class="btn btn-ochre" type="button" onclick="answerLeitner(false)">فراموش شد (برگشت به خانه ۱)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 7. INTERLEAVING -->
+      <article id="lab-interleaving" class="card">
+        <span class="kicker">تکنیک ۷ — خداحافظی با خلبان خودکار</span>
+        <h2>تکنیک ترکیبی (<bdi dir="ltr">Interleaving</bdi>)</h2>
+        <p class="section-desc">
+          به جای اینکه ۴ ساعت پشت سر هم فقط یک درس رو بخونی، زمانت رو بین چند درس مختلف تقسیم کن تا مغز روی حالت خلبان خودکار نره. این کار باعث می‌شه توی امتحانات واقعی که سؤال‌ها تنوع دارند، مغزت اصلاً قفل نکنه!
+        </p>
+
+        <div class="split-2">
+          <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <span class="field-label">درس‌های امروزت رو انتخاب کن (حداقل ۲ درس):</span>
+            <div class="pill-row" id="interleave-subjects-row">
+              <button class="filter-pill is-active" type="button" onclick="toggleInterleaveSubject('ریاضی', this)">ریاضی</button>
+              <button class="filter-pill is-active" type="button" onclick="toggleInterleaveSubject('فیزیک', this)">فیزیک</button>
+              <button class="filter-pill is-active" type="button" onclick="toggleInterleaveSubject('ادبیات', this)">ادبیات</button>
+              <button class="filter-pill" type="button" onclick="toggleInterleaveSubject('زیست‌شناسی', this)">زیست‌شناسی</button>
+              <button class="filter-pill" type="button" onclick="toggleInterleaveSubject('زبان انگلیسی', this)">زبان انگلیسی</button>
+            </div>
+            <div class="input-group" style="max-width: 240px;">
+              <label class="field-label" for="interleave-hours-select">مجموع زمان مطالعه امروز</label>
+              <select id="interleave-hours-select" class="select-input" onchange="buildInterleavingPlan()">
+                <option value="2">۲ ساعت (۴ بلوک ۳۰ دقیقه‌ای)</option>
+                <option value="3">۳ ساعت (۶ بلوک ۳۰ دقیقه‌ای)</option>
+                <option value="4" selected>۴ ساعت (۸ بلوک ۳۰ دقیقه‌ای)</option>
+              </select>
+            </div>
+            <span id="interleave-msg" class="inline-feedback" aria-live="polite"></span>
+          </div>
+
+          <div>
+            <h3 style="margin-bottom: var(--space-sm);">برنامهٔ ترکیبی پیشنهادی (ضد خلبان خودکار)</h3>
+            <div id="interleave-timeline" class="interleave-timeline"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <span>روزمرگی‌های طاها — ساخته شده بر اساس پادکست دَرسیتا و راهنمای علمی مطالعه</span>
+    <span>تم سرسبز و انگیزشی یادگیری</span>
+  </footer>
+
+  <api-shim></api-shim>
+  <script>
+    /* ==================== DATA SOURCES (backtick strings for safety) ==================== */
+    const RHYTHM_DAYS = [
+      `شنبه: شروع پرانرژی هفته با یک فنجان چای و ورق زدن کتاب تازه`,
+      `یک‌شنبه: ثبت یادداشت‌های تازه در بخش فیلم‌های آموزشی`,
+      `دوشنبه: مرتب‌سازی ایده‌های هفته روی نقشه ذهنی`,
+      `سه‌شنبه: ضبط و گوش دادن به اپیزودهای پادکست دَرسیتا`,
+      `چهارشنبه: چالش ۵۰ صفحه کتاب‌خوانی در ولاگ کتابخور`,
+      `پنج‌شنبه: مرور دستاوردها و ارسال جملهٔ خوب برای دوستان`,
+      `جمعه: استراحت در طبیعت و برنامه‌ریزی سرسبز هفتهٔ آینده`
+    ];
+
+    const PODCAST_EPISODES = [
+      {
+        id: `ep1`,
+        title: `قسمت اول: شروع پرانرژی و چیدن میز مطالعهٔ سبز`,
+        duration: `12:40`,
+        desc: `طاها و دستیار هوش مصنوعی دربارهٔ عادت‌های کوچک صبحگاهی و دور کردن خستگی گپ می‌زنند.`
+      },
+      {
+        id: `ep2`,
+        title: `قسمت دوم: هک کردن مغز و فرار از روخوانی تکراری`,
+        duration: `16:15`,
+        desc: `گفت‌وگو دربارهٔ بزرگ‌ترین چالش دانش‌آموزها در امتحان. تمام ۷ تکنیک این قسمت در تب ویژهٔ «چجوری مثل میرزاخانی درس بخونیم؟» قرار دارد.`
+      },
+      {
+        id: `ep3`,
+        title: `قسمت سوم: پشت‌صحنهٔ پادکست دَرسیتا و پیام شنوندگان`,
+        duration: `10:55`,
+        desc: `پاسخ طاها به سؤال‌های دانش‌آموزهای پرانرژی و معرفی کتاب‌های الهام‌بخش.`
+      }
+    ];
+
+    const VIDEOS_DATA = [
+      {
+        id: `vid1`,
+        category: `ریاضی`,
+        title: `رازهای هندسه و رسم شکل‌های هوشمند`,
+        duration: `14:20`,
+        summary: `چطور قبل از نوشتن فرمول، صورت مسئله را روی کاغذ مجسم کنیم.`,
+        chapters: [`۰۰:۰۰ مقدمه`, `۰۳:۴۵ ترسیم شکل کمکی`, `۰۹:۱۰ مثال حل شده`]
+      },
+      {
+        id: `vid2`,
+        category: `فیزیک`,
+        title: `درک شهودی نیرو و حرکت بدون حفظ کردن فرمول`,
+        duration: `11:50`,
+        summary: `تبدیل نمودارهای سرعت-زمان به داستان‌های واقعی در زندگی روزمره.`,
+        chapters: [`۰۰:۰۰ شروع`, `۰۴:۲۰ آزمایش ذهنی`, `۰۸:۳۰ جمع‌بندی`]
+      },
+      {
+        id: `vid3`,
+        category: `مهارت`,
+        title: `چگونه اشتباهات آزمون را به گنج تبدیل کنیم؟`,
+        duration: `09:35`,
+        summary: `تحلیل برگه‌های تمرین با لبخند و نوشتن دفترچهٔ خطاهای طلایی.`,
+        chapters: [`۰۰:۰۰ دسته‌بندی خطاها`, `۰۵:۰۰ اصلاح مسیر`, `۰۸:۰۰ تمرین`]
+      },
+      {
+        id: `vid4`,
+        category: `ریاضی`,
+        title: `آشنایی شیرین با تفکر هندسی مریم میرزاخانی`,
+        duration: `15:10`,
+        summary: `چطور خط‌خطی کردن کاغذهای بزرگ، کلید پیدا کردن الگوهای پنهان است.`,
+        chapters: [`۰۰:۰۰ داستان دفترچه‌ها`, `۰۶:۳۰ آزمایش بصری`, `۱۲:۰۰ جمع‌بندی`]
+      }
+    ];
+
+    const VLOGS_DATA = [
+      {
+        id: `vl1`,
+        title: `یک روز پاییزی در کتابخانهٔ پارک`,
+        time: `۸ دقیقه`,
+        mood: `آرامش و برگ‌های زرد`,
+        desc: `همراهی با طاها از ساعت ۷ صبح، خرید کتاب تازه و خواندن فصل اول زیر سایه درخت‌ها.`
+      },
+      {
+        id: `vl2`,
+        title: `چالش ۵۰ صفحه کتاب‌خوانی صبحگاهی`,
+        time: `۱۱ دقیقه`,
+        mood: `پرانرژی`,
+        desc: `آیا می‌شود قبل از مدرسه ۵۰ صفحه کتاب خواند؟ تجربهٔ واقعی و نکتهٔ تنظیم نور میز.`
+      },
+      {
+        id: `vl3`,
+        title: `میز مطالعهٔ سرسبز و خلوت بسازیم`,
+        time: `۷ دقیقه`,
+        mood: `خلاقیت و چیدمان`,
+        desc: `حذف شلوغی‌های روی میز، اضافه کردن یک گلدان کوچک و برگهٔ انگیزه روز.`
+      }
+    ];
+
+    const BOOKS_DATA = [
+      {
+        id: `bk1`,
+        title: `جادوی اعداد`,
+        author: `آرتور بنجامین`,
+        genre: `علمی و ریاضی`,
+        mood: `کنجکاوی علمی`,
+        review: `کتاب فوق‌العاده‌ای برای اینکه ببینی ریاضی چقدر بازیگوش و پر از الگوهای شگفت‌انگیزه.`
+      },
+      {
+        id: `bk2`,
+        title: `شازده کوچولو`,
+        author: `آنتوان دو سنت اگزوپری`,
+        genre: `رمان و داستان`,
+        mood: `داستان و خیال`,
+        review: `هر بار که می‌خونیش یک جملهٔ تازه قلب آدم رو روشن می‌کنه؛ یادآور دوستی و کنجکاوی.`
+      },
+      {
+        id: `bk3`,
+        title: `مریم میرزاخانی: ملکهٔ هندسه`,
+        author: `نرگس توکلی`,
+        genre: `زندگی‌نامه`,
+        mood: `انگیزه و سرگذشت`,
+        review: `روایت صمیمی از صبر، نقاشی‌های بزرگ ریاضی و عشق به کشفِ ناشناخته‌ها.`
+      },
+      {
+        id: `bk4`,
+        title: `مغز یادگیرنده`,
+        author: `بن کری`,
+        genre: `علمی و ریاضی`,
+        mood: `کنجکاوی علمی`,
+        review: `نشان می‌ده چطور مغز در زمان استراحت و خواب هم به مرتب‌سازی ایده‌ها ادامه می‌ده.`
+      },
+      {
+        id: `bk5`,
+        title: `جزیره گنج`,
+        author: `رابرت لویی استیونسون`,
+        genre: `رمان و داستان`,
+        mood: `داستان و خیال`,
+        review: `یک ماجراجویی کلاسیک پرهیجان برای زنگ تفریح‌های آخر هفته.`
+      },
+      {
+        id: `bk6`,
+        title: `حتم اً شوخی می‌کنید آقای فاینمن!`,
+        author: `ریچارد فاینمن`,
+        genre: `زندگی‌نامه`,
+        mood: `انگیزه و سرگذشت`,
+        review: `خاطرات شیرین و پرخندهٔ فیزیک‌دانی که با کنجکاوی کودکانه به کل دنیا نگاه می‌کرد.`
+      }
+    ];
+
+    const DEFAULT_MINDMAP_NODES = [
+      { id: `n1`, title: `هدف‌گذاری شفاف`, note: `انتخاب ۱ تا ۳ کار مهم برای هر روز تا ذهن پراکنده نشود.`, custom: false },
+      { id: `n2`, title: `محیط سرسبز و خلوت`, note: `دور کردن گوشی از دیدرس و نگه داشتن فقط یک دفتر و خودکار روی میز.`, custom: false },
+      { id: `n3`, title: `خواب و استراحت`, note: `مغز در خواب اطلاعات پراکندهٔ روز را به حافظهٔ پایدار تبدیل می‌کند.`, custom: false },
+      { id: `n4`, title: `کنجکاوی فعال`, note: `پرسیدن «چرا؟» به جای حفظ کردن خشک جمله‌ها.`, custom: false },
+      { id: `n5`, title: `نوشتن و نقاشی`, note: `تبدیل پاراگراف‌های طولانی به نمودار، فلش و شکل‌های ساده.`, custom: false },
+      { id: `n6`, title: `مرور با لبخند`, note: `جشن گرفتن پیشرفت‌های کوچک هر شب قبل از خواب.`, custom: false }
+    ];
+
+    const BLURT_PASSAGES = [
+      {
+        title: `زیست‌شناسی: فتوسنتز`,
+        text: `فتوسنتز فرآیندی است که در کلروپلاست سلول‌های گیاهی انجام می‌شود. گیاه با جذب انرژی نور خورشید توسط سبزینه، آب و کربن‌دی‌اکسید را به گلوکز و اکسیژن تبدیل می‌کند.`,
+        keywords: [`کلروپلاست`, `خورشید`, `سبزینه`, `آب`, `کربن`, `گلوکز`, `اکسیژن`]
+      },
+      {
+        title: `فیزیک: انرژی جنبشی و پتانسیل`,
+        text: `انرژی جنبشی به جرم و مجذور سرعت جسم بستگی دارد. انرژی پتانسیل گرانشی نیز با جرم، شتاب گرانش و ارتفاع جسم از سطح مبنا متناسب است و مجموع این دو انرژی مکانیکی را می‌سازد.`,
+        keywords: [`جنبشی`, `جرم`, `سرعت`, `پتانسیل`, `ارتفاع`, `مکانیکی`]
+      },
+      {
+        title: `ریاضی: اعداد اول`,
+        text: `عدد اول عددی طبیعی و بزرگ‌تر از یک است که دقیقاً دو مقسوم‌علیه مثبت یعنی یک و خودش دارد. تنها عدد اول زوج عدد دو است و هر عدد مرکب را می‌توان به ضرب اعداد اول تجزیه کرد.`,
+        keywords: [`طبیعی`, `دو`, `یک`, `خودش`, `زوج`, `تجزیه`, `مرکب`]
+      }
+    ];
+
+    const DEFAULT_LEITNER_CARDS = [
+      { id: `lc1`, q: `چرا بعد از ۴ پومودورو باید ۱۵ تا ۳۰ دقیقه استراحت طولانی بگیریم؟`, a: `تا مغز فرصت دسته‌بندی اطلاعات داشته باشد و خسته نشود.`, box: 1 },
+      { id: `lc2`, q: `اصلی‌ترین شرط روش فاینمن چیست؟`, a: `توضیح دادن مطلب به زبان ساده، مثل آموزش به یک کودک ۱۲ ساله برای یافتن نقاط کور.`, box: 1 },
+      { id: `lc3`, q: `تفاوت بازیابی فعال با روخوانی چیست؟`, a: `روخوانی مثل نگاه کردن به وزنه است، ولی بازیابی فعال یعنی بستن کتاب و کشیدن اطلاعات از حافظه.`, box: 1 },
+      { id: `lc4`, q: `فواصل طلایی مرور فاصله‌دار کدام روزها هستند؟`, a: `روز اول، روز سوم، روز هفتم و روز چهاردهم (۱، ۳، ۷، ۱۴).`, box: 1 },
+      { id: `lc5`, q: `تکنیک ترکیبی (Interleaving) چه کمکی در امتحان می‌کند؟`, a: `مانع رفتن مغز روی خلبان خودکار می‌شود و در سوالات متنوع امتحان قفل نمی‌کنید.`, box: 1 }
+    ];
+
+    const SEARCH_INDEX = [
+      { label: `پادکست درسیتا — اپیزودها و ساوندبورد`, tab: `podcast`, tag: `پادکست` },
+      { label: `فیلم‌های آموزشی و دفترچه یادداشت`, tab: `videos`, tag: `ویدیو` },
+      { label: `ولاگ‌های کتابخور و صدای طبیعت`, tab: `vlogs`, tag: `ولاگ` },
+      { label: `معرفی کتاب و کتاب‌یاب هوشمند`, tab: `books`, tag: `کتاب` },
+      { label: `نقشه ذهنی تعاملی و طراحی شاخه`, tab: `mindmap`, tag: `نقشه ذهنی` },
+      { label: `درباره من (طاها و برنامه روزانه)`, tab: `about`, tag: `درباره من` },
+      { label: `چجوری مثل میرزاخانی درس بخونیم؟ (تکنیک پومودورو ۲۵+۵)`, tab: `mirzakhani`, tag: `روش میرزاخانی`, anchor: `lab-pomodoro` },
+      { label: `روش فاینمن و آموزش به کودک ۱۲ ساله`, tab: `mirzakhani`, tag: `روش میرزاخانی`, anchor: `lab-feynman` },
+      { label: `بازیابی فعال و تکنیک بلورتینگ (Blurting)`, tab: `mirzakhani`, tag: `روش میرزاخانی`, anchor: `lab-recall-blurting` },
+      { label: `مرور فاصله‌دار (۱، ۳، ۷، ۱۴) و جعبه لایتنر`, tab: `mirzakhani`, tag: `روش میرزاخانی`, anchor: `lab-spaced-leitner` },
+      { label: `تکنیک ترکیبی (Interleaving) ضد خلبان خودکار`, tab: `mirzakhani`, tag: `روش میرزاخانی`, anchor: `lab-interleaving` },
+      { label: `جمله انگیزشی روز و تابلوی بازدیدکنندگان`, tab: `home`, tag: `خانه` }
+    ];
+
+    /* ==================== APP STATE ==================== */
+    let appState = {
+      activeTab: `home`,
+      quotes: [
+        { id: `q1`, author: `طاها`, mood: `امید و شروع`, text: `هیچ قله‌ای یک‌شبه فتح نشده؛ هر صفحه کتاب یک قدم سبز به سمت فردای روشن‌تره.`, likes: 12, liked: false },
+        { id: `q2`, author: `مریم (بازدیدکننده)`, mood: `پشتکار و تلاش`, text: `روزی ۳۰ دقیقه تمرکز خالص خیلی بهتر از ۳ ساعت نگاه کردن به گوشی کنار کتابه!`, likes: 8, liked: false },
+        { id: `q3`, author: `امیرحسین`, mood: `عشق به کشف`, text: `هر وقت یک مسئلهٔ ریاضی سخت رو حل می‌کنی، انگار یک درِ مخفی توی ذهنت باز می‌شه.`, likes: 15, liked: false }
+      ],
+      podcastIdeas: [],
+      videoNotes: {},
+      pagesToday: 0,
+      bookStatuses: {},
+      customMindmapNodes: [],
+      aboutMessages: [],
+      pomodoroCompleted: 0,
+      feynmanNotes: [],
+      leitnerBoxes: { lc1: 1, lc2: 1, lc3: 1, lc4: 1, lc5: 1 }
+    };
+
+    /* Runtime transient UI state */
+    let currentEpisodeIdx = 0;
+    let podcastPlaying = false;
+    let podcastWaveTimer = null;
+    let podcastSpeedIdx = 0;
+    const podcastSpeeds = [1, 1.25, 1.5];
+
+    let currentVideoIdx = 0;
+    let videoPlaying = false;
+    let videoProgress = 35;
+    let videoTimer = null;
+
+    let audioCtx = null;
+    let ambientNode = null;
+    let ambientPlaying = false;
+
+    let selectedMindmapId = `root`;
+    let pomoMode = `focus`;
+    let pomoSeconds = 25 * 60;
+    let pomoRunning = false;
+    let pomoTimer = null;
+
+    let currentLeitnerIdx = 0;
+    let leitnerRevealed = false;
+    let forgettingChart = null;
+    let selectedInterleaveSubjects = [`ریاضی`, `فیزیک`, `ادبیات`];
+
+    /* ==================== PERSISTENCE HELPERS ==================== */
+    async function saveState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        /* ignore sandbox save transient errors */
+      }
+    }
+
+    async function loadInitialState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = { ...appState, ...saved };
+          }
+        }
+      } catch (e) {
+        /* fallback to defaults */
+      }
+    }
+
+    /* ==================== NAVIGATION & DRAWER ==================== */
+    function navigateTo(tabId, anchorId) {
+      const targetView = document.getElementById(`view-${tabId}`);
+      if (!targetView) return;
+
+      document.querySelectorAll(`.view-section`).forEach(sec => sec.classList.remove(`is-active`));
+      targetView.classList.add(`is-active`);
+
+      document.querySelectorAll(`.drawer-link`).forEach(btn => {
+        btn.classList.toggle(`is-active`, btn.dataset.nav === tabId);
+      });
+
+      const backBtn = document.getElementById(`back-home-btn`);
+      if (backBtn) {
+        backBtn.style.display = tabId === `home` ? `none` : `inline-flex`;
+      }
+
+      appState.activeTab = tabId;
+      saveState();
+
+      if (tabId === `mirzakhani`) {
+        renderForgettingChart();
+      }
+      if (tabId === `mindmap`) {
+        renderMindmap();
+      }
+
+      if (anchorId) {
+        setTimeout(() => {
+          const el = document.getElementById(anchorId);
+          if (el) el.scrollIntoView({ behavior: `smooth`, block: `start` });
+        }, 80);
+      } else {
+        window.scrollTo({ top: 0, behavior: `smooth` });
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function openDrawer() {
+      const drawer = document.getElementById(`nav-drawer`);
+      const backdrop = document.getElementById(`drawer-backdrop`);
+      const btn = document.getElementById(`menu-toggle-btn`);
+      if (drawer) {
+        drawer.classList.add(`is-open`);
+        drawer.setAttribute(`aria-hidden`, `false`);
+      }
+      if (backdrop) backdrop.classList.add(`is-open`);
+      if (btn) btn.setAttribute(`aria-expanded`, `true`);
+    }
+
+    function closeDrawer() {
+      const drawer = document.getElementById(`nav-drawer`);
+      const backdrop = document.getElementById(`drawer-backdrop`);
+      const btn = document.getElementById(`menu-toggle-btn`);
+      if (drawer) {
+        drawer.classList.remove(`is-open`);
+        drawer.setAttribute(`aria-hidden`, `true`);
+      }
+      if (backdrop) backdrop.classList.remove(`is-open`);
+      if (btn) btn.setAttribute(`aria-expanded`, `false`);
+    }
+
+    function navigateFromDrawer(tabId) {
+      closeDrawer();
+      navigateTo(tabId);
+    }
+
+    /* ==================== TOP BAR SEARCH ==================== */
+    function handleServiceSearch(raw) {
+      const query = (raw || ``).trim();
+      const panel = document.getElementById(`search-results-panel`);
+      const clearBtn = document.getElementById(`search-clear-btn`);
+      if (!panel) return;
+
+      if (clearBtn) clearBtn.classList.toggle(`is-visible`, query.length > 0);
+      if (!query) {
+        panel.classList.remove(`is-open`);
+        panel.innerHTML = ``;
+        return;
+      }
+
+      const matches = SEARCH_INDEX.filter(item =>
+        item.label.includes(query) || item.tag.includes(query)
+      );
+
+      if (matches.length === 0) {
+        panel.innerHTML = `<div class="search-empty">موردی با عبارت «${escapeHtml(query)}» پیدا نشد. کلمهٔ ساده‌تری مثل کتاب، پادکست یا میرزاخانی را امتحان کن.</div>`;
+      } else {
+        panel.innerHTML = matches.map((m, idx) => `
+          <button class="search-result-item" type="button" onclick="selectSearchItem(${idx})">
+            <span>${escapeHtml(m.label)}</span>
+            <span class="search-result-tag">${escapeHtml(m.tag)}</span>
+          </button>
+        `).join(``);
+      }
+      panel.classList.add(`is-open`);
+    }
+
+    function selectSearchItem(idx) {
+      const input = document.getElementById(`service-search-input`);
+      const query = input ? input.value.trim() : ``;
+      const matches = SEARCH_INDEX.filter(item =>
+        item.label.includes(query) || item.tag.includes(query)
+      );
+      const picked = matches[idx];
+      if (!picked) return;
+      clearServiceSearch();
+      navigateTo(picked.tab, picked.anchor);
+    }
+
+    function clearServiceSearch() {
+      const input = document.getElementById(`service-search-input`);
+      const panel = document.getElementById(`search-results-panel`);
+      const clearBtn = document.getElementById(`search-clear-btn`);
+      if (input) input.value = ``;
+      if (panel) {
+        panel.classList.remove(`is-open`);
+        panel.innerHTML = ``;
+      }
+      if (clearBtn) clearBtn.classList.remove(`is-visible`);
+    }
+
+    /* ==================== HOME: RHYTHM & MOTIVATIONAL QUOTES ==================== */
+    function selectRhythmDay(idx, btn) {
+      const summary = document.getElementById(`rhythm-day-summary`);
+      if (summary && RHYTHM_DAYS[idx]) {
+        summary.textContent = RHYTHM_DAYS[idx];
+      }
+      document.querySelectorAll(`.season-cell`).forEach(el => el.classList.remove(`is-peak`));
+      if (btn) btn.classList.add(`is-peak`);
+    }
+
+    function renderQuotesFeed() {
+      const list = document.getElementById(`quote-feed-list`);
+      const countEl = document.getElementById(`home-quotes-count`);
+      if (countEl) countEl.textContent = toPersianDigits(appState.quotes.length);
+      if (!list) return;
+
+      list.innerHTML = appState.quotes.map(q => `
+        <div class="quote-item">
+          <p style="font-weight: 600;">«${escapeHtml(q.text)}»</p>
+          <div class="quote-item-foot">
+            <span><strong>${escapeHtml(q.author)}</strong> · <span class="badge badge-muted">${escapeHtml(q.mood)}</span></span>
+            <button class="like-btn ${q.liked ? `is-liked` : ``}" type="button" onclick="toggleQuoteLike('${q.id}')">
+              <span>${q.liked ? `♥` : `♡`}</span>
+              <span style="font-family: var(--font-num);">${q.likes}</span>
+            </button>
+          </div>
+        </div>
+      `).join(``);
+    }
+
+    function submitDailyQuote(e) {
+      e.preventDefault();
+      const authorEl = document.getElementById(`quote-author-input`);
+      const moodEl = document.getElementById(`quote-mood-input`);
+      const textEl = document.getElementById(`quote-text-input`);
+      const fb = document.getElementById(`quote-feedback`);
+      if (!textEl || !fb) return;
+
+      const text = textEl.value.trim();
+      if (text.length < 6) {
+        fb.className = `inline-feedback is-err`;
+        fb.textContent = `لطفاً یک جمله انگیزشی با حداقل ۶ حرف بنویس.`;
+        return;
+      }
+
+      const author = (authorEl && authorEl.value.trim()) ? authorEl.value.trim() : `دوست ناشناس`;
+      const mood = moodEl ? moodEl.value : `امید و شروع`;
+
+      appState.quotes.unshift({
+        id: `q_${Date.now()}`,
+        author,
+        mood,
+        text,
+        likes: 1,
+        liked: true
+      });
+      textEl.value = ``;
+      if (authorEl) authorEl.value = ``;
+      fb.className = `inline-feedback is-ok`;
+      fb.textContent = `جملهٔ قشنگت روی تابلوی انگیزه ثبت شد!`;
+
+      renderQuotesFeed();
+      saveState();
+    }
+
+    function toggleQuoteLike(id) {
+      const target = appState.quotes.find(q => q.id === id);
+      if (!target) return;
+      target.liked = !target.liked;
+      target.likes += target.liked ? 1 : -1;
+      renderQuotesFeed();
+      saveState();
+    }
+
+    /* ==================== WEB AUDIO SYNTHESIZER (NO EXTERNAL AUDIO URLS) ==================== */
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === `suspended`) {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, dur, type = `sine`, delay = 0, vol = 0.14) {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + dur + 0.02);
+    }
+
+    function playPodcastSfx(kind) {
+      if (kind === `intro`) {
+        [392, 493.88, 587.33, 783.99].forEach((f, i) => playTone(f, 0.22, `triangle`, i * 0.11, 0.16));
+      } else if (kind === `boing`) {
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.frequency.setValueAtTime(180, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(520, ctx.currentTime + 0.28);
+        g.gain.setValueAtTime(0.18, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.36);
+      } else if (kind === `tick`) {
+        [0, 0.3, 0.6, 0.9].forEach(d => playTone(980, 0.05, `square`, d, 0.06));
+      } else if (kind === `ding`) {
+        playTone(1046.5, 0.55, `sine`, 0, 0.18);
+      } else if (kind === `flip`) {
+        [0, 0.07, 0.14].forEach((d, i) => playTone(320 + i * 90, 0.06, `triangle`, d, 0.08));
+      } else if (kind === `applause`) {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.35, `sine`, i * 0.08, 0.14));
+      }
+      const msg = document.getElementById(`podcast-status-msg`);
+      if (msg) msg.textContent = `افکت صوتی استودیو پخش شد`;
+    }
+
+    /* ==================== PODCAST TAB ==================== */
+    function renderPodcastEpisodes() {
+      const list = document.getElementById(`podcast-episodes-list`);
+      if (!list) return;
+      list.innerHTML = PODCAST_EPISODES.map((ep, idx) => `
+        <div class="quote-item" style="border: var(--border-soft);">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <strong>${escapeHtml(ep.title)}</strong>
+            <span class="badge badge-muted" style="font-family: var(--font-num);">${ep.duration}</span>
+          </div>
+          <p class="section-desc" style="font-size: 0.9rem;">${escapeHtml(ep.desc)}</p>
+          <div class="player-controls">
+            <button class="btn ${idx === currentEpisodeIdx ? `btn-primary` : `btn-secondary`}" type="button" onclick="selectPodcastEpisode(${idx})">
+              ${idx === currentEpisodeIdx ? `در حال انتخاب` : `انتخاب برای پخش`}
+            </button>
+          </div>
+        </div>
+      `).join(``);
+    }
+
+    function selectPodcastEpisode(idx) {
+      currentEpisodeIdx = idx;
+      const ep = PODCAST_EPISODES[idx];
+      const titleEl = document.getElementById(`podcast-now-title`);
+      const descEl = document.getElementById(`podcast-now-desc`);
+      if (titleEl && ep) titleEl.textContent = ep.title;
+      if (descEl && ep) descEl.textContent = ep.desc;
+      renderPodcastEpisodes();
+    }
+
+    function togglePodcastPlayback() {
+      podcastPlaying = !podcastPlaying;
+      const btn = document.getElementById(`podcast-play-btn`);
+      const msg = document.getElementById(`podcast-status-msg`);
+      const bars = document.querySelectorAll(`#podcast-wave .wave-bar`);
+
+      if (podcastPlaying) {
+        playPodcastSfx(`intro`);
+        if (btn) btn.innerHTML = `<i data-lucide="pause" width="18" height="18" aria-hidden="true"></i><span>توقف پخش</span>`;
+        if (msg) msg.textContent = `در حال پخش: ${PODCAST_EPISODES[currentEpisodeIdx].title}`;
+        clearInterval(podcastWaveTimer);
+        podcastWaveTimer = setInterval(() => {
+          bars.forEach(b => {
+            b.style.height = `${20 + Math.floor(Math.random() * 75)}%`;
+          });
+        }, 220 / podcastSpeeds[podcastSpeedIdx]);
+      } else {
+        if (btn) btn.innerHTML = `<i data-lucide="play" width="18" height="18" aria-hidden="true"></i><span>پخش شبیه‌ساز صوتی</span>`;
+        if (msg) msg.textContent = `پخش متوقف شد`;
+        clearInterval(podcastWaveTimer);
+        bars.forEach(b => { b.style.height = `25%`; });
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function cyclePodcastSpeed() {
+      podcastSpeedIdx = (podcastSpeedIdx + 1) % podcastSpeeds.length;
+      const badge = document.getElementById(`podcast-speed-badge`);
+      if (badge) badge.innerHTML = `سرعت <bdi dir="ltr">${podcastSpeeds[podcastSpeedIdx]}x</bdi>`;
+      if (podcastPlaying) {
+        togglePodcastPlayback();
+        togglePodcastPlayback();
+      }
+    }
+
+    function submitPodcastIdea(e) {
+      e.preventDefault();
+      const input = document.getElementById(`podcast-idea-input`);
+      const msg = document.getElementById(`podcast-idea-msg`);
+      if (!input || !msg) return;
+      const val = input.value.trim();
+      if (val.length < 5) {
+        msg.className = `inline-feedback is-err`;
+        msg.textContent = `لطفاً پیشنهادت رو کامل‌تر بنویس.`;
+        return;
+      }
+      appState.podcastIdeas.unshift(val);
+      input.value = ``;
+      msg.className = `inline-feedback is-ok`;
+      msg.textContent = `موضوعت برای قسمت بعدی درسیتا ذخیره شد!`;
+      renderPodcastIdeas();
+      saveState();
+    }
+
+    function renderPodcastIdeas() {
+      const feed = document.getElementById(`podcast-ideas-feed`);
+      if (!feed) return;
+      if (appState.podcastIdeas.length === 0) {
+        feed.innerHTML = `<p class="section-desc" style="font-size: 0.85rem;">هنوز موضوعی ثبت نشده — اولین پیشنهاد رو بنویس.</p>`;
+        return;
+      }
+      feed.innerHTML = appState.podcastIdeas.map(txt => `
+        <div class="quote-item"><p>${escapeHtml(txt)}</p></div>
+      `).join(``);
+    }
+
+    /* ==================== EDUCATIONAL VIDEOS TAB ==================== */
+    function renderVideosGrid(filterCat = `همه`) {
+      const grid = document.getElementById(`videos-grid`);
+      if (!grid) return;
+      const list = filterCat === `همه` ? VIDEOS_DATA : VIDEOS_DATA.filter(v => v.category === filterCat);
+      grid.innerHTML = list.map(v => {
+        const realIdx = VIDEOS_DATA.findIndex(x => x.id === v.id);
+        return `
+          <article class="card is-interactive">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="badge badge-ochre">${escapeHtml(v.category)}</span>
+              <span style="font-family: var(--font-num); font-size: 0.85rem;">${v.duration}</span>
+            </div>
+            <h3>${escapeHtml(v.title)}</h3>
+            <p class="section-desc">${escapeHtml(v.summary)}</p>
+            <button class="btn ${realIdx === currentVideoIdx ? `btn-primary` : `btn-secondary`}" type="button" onclick="selectVideo(${realIdx})">
+              ${realIdx === currentVideoIdx ? `در حال نمایش در سالن` : `تماشا و یادداشت`}
+            </button>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function filterVideos(cat, btn) {
+      document.querySelectorAll(`#view-videos .filter-pill`).forEach(p => p.classList.remove(`is-active`));
+      if (btn) btn.classList.add(`is-active`);
+      renderVideosGrid(cat);
+    }
+
+    function selectVideo(idx) {
+      currentVideoIdx = idx;
+      const v = VIDEOS_DATA[idx];
+      if (!v) return;
+      const catEl = document.getElementById(`video-player-cat`);
+      const durEl = document.getElementById(`video-player-dur`);
+      const titleEl = document.getElementById(`video-player-title`);
+      const sumEl = document.getElementById(`video-player-summary`);
+      const chRow = document.getElementById(`video-chapters-row`);
+
+      if (catEl) catEl.textContent = v.category;
+      if (durEl) durEl.textContent = v.duration;
+      if (titleEl) titleEl.textContent = v.title;
+      if (sumEl) sumEl.textContent = v.summary;
+      if (chRow) {
+        chRow.innerHTML = v.chapters.map((c, i) => `
+          <button class="filter-pill" type="button" onclick="jumpVideoChapter(${(i + 1) * 28})">${escapeHtml(c)}</button>
+        `).join(``);
+      }
+
+      videoProgress = 15;
+      updateVideoProgressUI();
+      renderVideoNotes();
+      renderVideosGrid();
+    }
+
+    function jumpVideoChapter(pct) {
+      videoProgress = Math.min(98, pct);
+      updateVideoProgressUI();
+    }
+
+    function updateVideoProgressUI() {
+      const fill = document.getElementById(`video-progress-fill`);
+      const lbl = document.getElementById(`video-time-label`);
+      const v = VIDEOS_DATA[currentVideoIdx];
+      if (fill) fill.style.width = `${videoProgress}%`;
+      if (lbl && v) lbl.textContent = `پیشرفت ${videoProgress}% / ${v.duration}`;
+    }
+
+    function toggleVideoSimulate() {
+      videoPlaying = !videoPlaying;
+      const btn = document.getElementById(`video-play-toggle`);
+      if (videoPlaying) {
+        if (btn) btn.innerHTML = `<i data-lucide="pause" width="16" height="16" aria-hidden="true"></i><span>توقف</span>`;
+        clearInterval(videoTimer);
+        videoTimer = setInterval(() => {
+          videoProgress = videoProgress >= 100 ? 0 : videoProgress + 3;
+          updateVideoProgressUI();
+        }, 700);
+      } else {
+        if (btn) btn.innerHTML = `<i data-lucide="play" width="16" height="16" aria-hidden="true"></i><span>شروع پخش</span>`;
+        clearInterval(videoTimer);
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function saveVideoNote(e) {
+      e.preventDefault();
+      const input = document.getElementById(`video-note-input`);
+      const msg = document.getElementById(`video-note-msg`);
+      if (!input || !msg) return;
+      const text = input.value.trim();
+      if (text.length < 4) {
+        msg.className = `inline-feedback is-err`;
+        msg.textContent = `لطفاً یادداشت خود را بنویسید.`;
+        return;
+      }
+      const vidId = VIDEOS_DATA[currentVideoIdx].id;
+      if (!appState.videoNotes[vidId]) appState.videoNotes[vidId] = [];
+      appState.videoNotes[vidId].unshift({ pct: videoProgress, text });
+      input.value = ``;
+      msg.className = `inline-feedback is-ok`;
+      msg.textContent = `نکته با برچسب ${videoProgress}% ذخیره شد.`;
+      renderVideoNotes();
+      saveState();
+    }
+
+    function renderVideoNotes() {
+      const list = document.getElementById(`video-notes-list`);
+      if (!list) return;
+      const vidId = VIDEOS_DATA[currentVideoIdx].id;
+      const notes = appState.videoNotes[vidId] || [];
+      if (notes.length === 0) {
+        list.innerHTML = `<p class="section-desc" style="font-size: 0.85rem;">هنوز یادداشتی برای این فیلم ثبت نکردی.</p>`;
+        return;
+      }
+      list.innerHTML = notes.map(n => `
+        <div class="quote-item">
+          <span class="badge badge-green" style="font-family: var(--font-num);">دقیقه / پیشرفت ${n.pct}%</span>
+          <p>${escapeHtml(n.text)}</p>
+        </div>
+      `).join(``);
+    }
+
+    /* ==================== VLOGS TAB ==================== */
+    function renderVlogsGrid() {
+      const grid = document.getElementById(`vlogs-grid`);
+      if (!grid) return;
+      grid.innerHTML = VLOGS_DATA.map(vl => `
+        <article class="card is-interactive">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-green">${escapeHtml(vl.mood)}</span>
+            <span class="badge badge-muted">${escapeHtml(vl.time)}</span>
+          </div>
+          <h3>${escapeHtml(vl.title)}</h3>
+          <p class="section-desc">${escapeHtml(vl.desc)}</p>
+        </article>
+      `).join(``);
+    }
+
+    function toggleAmbientSound() {
+      const btn = document.getElementById(`ambient-sound-btn`);
+      const st = document.getElementById(`ambient-status`);
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+
+      if (!ambientPlaying) {
+        const bufferSize = 2 * ctx.sampleRate;
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          output[i] = (lastOut + (0.02 * white)) / 1.02;
+          lastOut = output[i];
+          output[i] *= 1.8;
+        }
+        const whiteNoise = ctx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+        whiteNoise.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = `lowpass`;
+        filter.frequency.value = 420;
+        const gain = ctx.createGain();
+        gain.gain.value = 0.18;
+        whiteNoise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        whiteNoise.start(0);
+        ambientNode = whiteNoise;
+        ambientPlaying = true;
+        if (btn) btn.innerHTML = `<i data-lucide="volume-x" width="18" height="18" aria-hidden="true"></i><span>خاموش کردن صدای نسیم</span>`;
+        if (st) st.textContent = `صدای ملایم نسیم باغچه روشن است`;
+      } else {
+        if (ambientNode) {
+          try { ambientNode.stop(); } catch (e) {}
+          ambientNode = null;
+        }
+        ambientPlaying = false;
+        if (btn) btn.innerHTML = `<i data-lucide="volume-2" width="18" height="18" aria-hidden="true"></i><span>روشن کردن صدای نسیم باغچه</span>`;
+        if (st) st.textContent = `صدا خاموش است`;
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function addPagesRead(e) {
+      e.preventDefault();
+      const input = document.getElementById(`pages-read-input`);
+      if (!input) return;
+      const add = Math.max(1, parseInt(input.value, 10) || 0);
+      appState.pagesToday = Math.min(500, (appState.pagesToday || 0) + add);
+      updatePagesUI();
+      saveState();
+    }
+
+    function updatePagesUI() {
+      const valEl = document.getElementById(`pages-total-val`);
+      const bar = document.getElementById(`pages-progress-bar`);
+      const total = appState.pagesToday || 0;
+      if (valEl) valEl.textContent = total;
+      if (bar) bar.style.width = `${Math.min(100, Math.round((total / 50) * 100))}%`;
+    }
+
+    /* ==================== BOOKS TAB ==================== */
+    function renderBooksGrid(genre = `همه`) {
+      const grid = document.getElementById(`books-grid`);
+      if (!grid) return;
+      const list = genre === `همه` ? BOOKS_DATA : BOOKS_DATA.filter(b => b.genre === genre);
+      grid.innerHTML = list.map(b => {
+        const curStatus = appState.bookStatuses[b.id] || `علاقه‌مندم`;
+        return `
+          <article class="card is-interactive">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="badge badge-ochre">${escapeHtml(b.genre)}</span>
+              <span class="badge badge-green">${escapeHtml(curStatus)}</span>
+            </div>
+            <h3>${escapeHtml(b.title)}</h3>
+            <p class="kicker">نویسنده: ${escapeHtml(b.author)}</p>
+            <p class="section-desc">${escapeHtml(b.review)}</p>
+            <div class="input-group">
+              <label class="field-label" for="book-status-${b.id}">وضعیت مطالعه من</label>
+              <select id="book-status-${b.id}" class="select-input" onchange="setBookStatus('${b.id}', this.value)">
+                <option value="علاقه‌مندم" ${curStatus === `علاقه‌مندم` ? `selected` : ``}>علاقه‌مندم</option>
+                <option value="در حال خواندن" ${curStatus === `در حال خواندن` ? `selected` : ``}>در حال خواندن</option>
+                <option value="خواندم" ${curStatus === `خواندم` ? `selected` : ``}>خواندم</option>
+              </select>
+            </div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function filterBooks(genre, btn) {
+      document.querySelectorAll(`#view-books .filter-pill`).forEach(p => p.classList.remove(`is-active`));
+      if (btn) btn.classList.add(`is-active`);
+      renderBooksGrid(genre);
+    }
+
+    function setBookStatus(bookId, val) {
+      appState.bookStatuses[bookId] = val;
+      saveState();
+      renderBooksGrid();
+    }
+
+    function recommendBook() {
+      const sel = document.getElementById(`book-mood-select`);
+      const out = document.getElementById(`book-recommend-result`);
+      if (!sel || !out) return;
+      const found = BOOKS_DATA.filter(b => b.mood === sel.value);
+      const pick = found[0] || BOOKS_DATA[0];
+      out.textContent = `پیشنهاد طاها برای حال‌وهوای الانِ تو: «${pick.title}» اثر ${pick.author} — ${pick.review}`;
+    }
+
+    /* ==================== MIND MAP TAB ==================== */
+    function getAllMindmapNodes() {
+      return [...DEFAULT_MINDMAP_NODES, ...(appState.customMindmapNodes || [])];
+    }
+
+    function renderMindmap() {
+      const stage = document.getElementById(`mindmap-stage`);
+      if (!stage) return;
+      const nodes = getAllMindmapNodes();
+      const cx = 240, cy = 195, r = 132;
+
+      let linesSvg = ``;
+      let nodesSvg = ``;
+
+      nodes.forEach((n, idx) => {
+        const angle = (idx / nodes.length) * Math.PI * 2 - Math.PI / 2;
+        const nx = Math.round(cx + Math.cos(angle) * r);
+        const ny = Math.round(cy + Math.sin(angle) * r);
+        const isSel = selectedMindmapId === n.id;
+
+        linesSvg += `<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="${isSel ? `var(--tertiary)` : `var(--primary)`}" stroke-width="${isSel ? `3.5` : `2.2`}" opacity="0.72"/>`;
+        nodesSvg += `
+          <g class="mm-node-group" onclick="selectMindmapNode('${n.id}')">
+            <circle class="mm-node-circle" cx="${nx}" cy="${ny}" r="34" fill="${n.custom ? `var(--tertiary-container)` : `var(--primary-container)`}" stroke="${isSel ? `var(--tertiary)` : `var(--primary)`}" stroke-width="${isSel ? `3` : `1.5`}"/>
+            <text x="${nx}" y="${ny + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-surface)">${escapeHtml(n.title.slice(0, 14))}</text>
+          </g>
+        `;
+      });
+
+      stage.innerHTML = `
+        <svg viewBox="0 0 480 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="نمودار نقشه ذهنی">
+          ${linesSvg}
+          <g class="mm-node-group" onclick="selectMindmapNode('root')">
+            <circle class="mm-node-circle" cx="${cx}" cy="${cy}" r="46" fill="var(--primary)"/>
+            <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--on-primary)">مسیر رشد من</text>
+          </g>
+          ${nodesSvg}
+        </svg>
+      `;
+    }
+
+    function selectMindmapNode(id) {
+      selectedMindmapId = id;
+      const tEl = document.getElementById(`mm-selected-title`);
+      const dEl = document.getElementById(`mm-selected-desc`);
+      if (id === `root`) {
+        if (tEl) tEl.textContent = `مسیر رشد و یادگیری من`;
+        if (dEl) dEl.textContent = `مرکز نقشهٔ ذهنی تو! تمام شاخه‌های پیرامونی به این هدف مشترک متصل هستند.`;
+      } else {
+        const node = getAllMindmapNodes().find(n => n.id === id);
+        if (node) {
+          if (tEl) tEl.textContent = node.title;
+          if (dEl) dEl.textContent = node.note;
+        }
+      }
+      renderMindmap();
+    }
+
+    function addMindmapNode(e) {
+      e.preventDefault();
+      const titleEl = document.getElementById(`mm-new-title`);
+      const noteEl = document.getElementById(`mm-new-note`);
+      const fb = document.getElementById(`mm-feedback`);
+      if (!titleEl || !noteEl || !fb) return;
+
+      const title = titleEl.value.trim();
+      const note = noteEl.value.trim() || `گام عملی برای پیشبرد ${title}`;
+      if (title.length < 2) {
+        fb.className = `inline-feedback is-err`;
+        fb.textContent = `لطفاً نام شاخه را وارد کن.`;
+        return;
+      }
+
+      const id = `c_${Date.now()}`;
+      if (!appState.customMindmapNodes) appState.customMindmapNodes = [];
+      appState.customMindmapNodes.push({ id, title, note, custom: true });
+
+      titleEl.value = ``;
+      noteEl.value = ``;
+      fb.className = `inline-feedback is-ok`;
+      fb.textContent = `شاخه «${title}» به نقشه ذهنی اضافه شد.`;
+
+      selectMindmapNode(id);
+      saveState();
+    }
+
+    function resetCustomMindmap(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `برای حذف شاخه‌های شخصی دوباره کلیک کن`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `بازنشانی شاخه‌های من`;
+      appState.customMindmapNodes = [];
+      selectMindmapNode(`root`);
+      saveState();
+    }
+
+    function exportMindmapText() {
+      const lines = [`نقشه ذهنی مسیر رشد و یادگیری — روزمرگی‌های طاها`, `----------------------------------------`];
+      getAllMindmapNodes().forEach((n, idx) => {
+        lines.push(`${idx + 1}. ${n.title}: ${n.note}`);
+      });
+      const content = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `taha-mindmap.txt`
+        });
+      }
+    }
+
+    /* ==================== ABOUT ME TAB ==================== */
+    function submitAboutMessage(e) {
+      e.preventDefault();
+      const sEl = document.getElementById(`about-sender-input`);
+      const mEl = document.getElementById(`about-msg-input`);
+      const fb = document.getElementById(`about-feedback`);
+      if (!mEl || !fb) return;
+
+      const text = mEl.value.trim();
+      if (text.length < 4) {
+        fb.className = `inline-feedback is-err`;
+        fb.textContent = `لطفاً پیامت رو بنویس.`;
+        return;
+      }
+      const sender = (sEl && sEl.value.trim()) ? sEl.value.trim() : `دوست خوب`;
+      appState.aboutMessages.unshift({ sender, text });
+      mEl.value = ``;
+      if (sEl) sEl.value = ``;
+      fb.className = `inline-feedback is-ok`;
+      fb.textContent = `پیامت با لبخند دریافت و ثبت شد!`;
+      renderAboutMessages();
+      saveState();
+    }
+
+    function renderAboutMessages() {
+      const feed = document.getElementById(`about-messages-feed`);
+      if (!feed) return;
+      if (!appState.aboutMessages || appState.aboutMessages.length === 0) {
+        feed.innerHTML = `<p style="font-size: 0.85rem;">هنوز پیامی ننوشتی؛ خوشحال می‌شم نظرت رو بخونم.</p>`;
+        return;
+      }
+      feed.innerHTML = appState.aboutMessages.map(m => `
+        <div class="quote-item">
+          <strong>${escapeHtml(m.sender)}</strong>
+          <p>${escapeHtml(m.text)}</p>
+        </div>
+      `).join(``);
+    }
+
+    /* ==================== MIRZAKHANI LAB TAB (ALL 7 PDF METHODS) ==================== */
+    function scrollLabSection(id, btn) {
+      document.querySelectorAll(`#view-mirzakhani .lab-subnav .filter-pill`).forEach(p => p.classList.remove(`is-active`));
+      if (btn) btn.classList.add(`is-active`);
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function recommendStudyTool(val) {
+      const advice = document.getElementById(`mirza-challenge-advice`);
+      if (!advice) return;
+      const map = {
+        start: `پیشنهاد علمی: تایمر پومودورو رو روی ۲۵ دقیقه بذار و گوشی رو دور کن تا قفل شروع بشکنه!`,
+        understand: `پیشنهاد علمی: روش فاینمن رو باز کن و جوری بنویس که یک کودک ۱۲ ساله بفهمه تا نقاط کورت پیدا بشه.`,
+        recall: `پیشنهاد علمی: به جای نگاه کردن به کتاب، با تمرین بازیابی فعال و بلورتینگ از مغزت وزنه بکش!`,
+        forget: `پیشنهاد علمی: نمودار مرور فاصله‌دار (روز ۱، ۳، ۷، ۱۴) و جعبه لایتنر پادزهر منحنی فراموشی توست.`,
+        bored: `پیشنهاد علمی: از تکنیک ترکیبی (Interleaving) استفاده کن و چند درس رو توی بلوک‌های ۳۰ دقیقه‌ای بچین.`
+      };
+      advice.textContent = map[val] || map.start;
+    }
+
+    /* 1. Pomodoro Timer */
+    function setPomodoroMode(mode, mins, btn) {
+      pomoRunning = false;
+      clearInterval(pomoTimer);
+      pomoMode = mode;
+      pomoSeconds = mins * 60;
+      document.querySelectorAll(`#lab-pomodoro .filter-pill`).forEach(p => p.classList.remove(`is-active`));
+      if (btn) btn.classList.add(`is-active`);
+
+      const lbl = document.getElementById(`pomo-mode-label`);
+      const startBtn = document.getElementById(`pomo-start-btn`);
+      if (lbl) {
+        lbl.textContent = mode === `focus` ? `حالت تمرکز عمیق` : mode === `short` ? `استراحت ۵ دقیقه‌ای` : `جایزه ۴ پومودورو`;
+      }
+      if (startBtn) startBtn.textContent = `شروع تایمر`;
+      updatePomodoroDisplay();
+    }
+
+    function updatePomodoroDisplay() {
+      const d = document.getElementById(`pomo-display`);
+      const c = document.getElementById(`pomo-count`);
+      const m = String(Math.floor(pomoSeconds / 60)).padStart(2, `0`);
+      const s = String(pomoSeconds % 60).padStart(2, `0`);
+      if (d) d.innerHTML = `<bdi dir="ltr">${m}:${s}</bdi>`;
+      if (c) c.textContent = appState.pomodoroCompleted || 0;
+    }
+
+    function togglePomodoro() {
+      const btn = document.getElementById(`pomo-start-btn`);
+      if (!pomoRunning) {
+        pomoRunning = true;
+        if (btn) btn.textContent = `توقف موقت`;
+        clearInterval(pomoTimer);
+        pomoTimer = setInterval(() => {
+          if (pomoSeconds > 0) {
+            pomoSeconds -= 1;
+            updatePomodoroDisplay();
+          } else {
+            pomoRunning = false;
+            clearInterval(pomoTimer);
+            playPodcastSfx(`ding`);
+            if (pomoMode === `focus`) {
+              appState.pomodoroCompleted = (appState.pomodoroCompleted || 0) + 1;
+              saveState();
+            }
+            if (btn) btn.textContent = `شروع تایمر`;
+            updatePomodoroDisplay();
+          }
+        }, 1000);
+      } else {
+        pomoRunning = false;
+        clearInterval(pomoTimer);
+        if (btn) btn.textContent = `ادامه تایمر`;
+      }
+    }
+
+    function resetPomodoro() {
+      pomoRunning = false;
+      clearInterval(pomoTimer);
+      pomoSeconds = pomoMode === `focus` ? 25 * 60 : pomoMode === `short` ? 5 * 60 : 20 * 60;
+      const btn = document.getElementById(`pomo-start-btn`);
+      if (btn) btn.textContent = `شروع تایمر`;
+      updatePomodoroDisplay();
+    }
+
+    function completePomodoroManual() {
+      appState.pomodoroCompleted = (appState.pomodoroCompleted || 0) + 1;
+      playPodcastSfx(`ding`);
+      updatePomodoroDisplay();
+      saveState();
+    }
+
+    /* 2. Feynman Lab */
+    function saveFeynmanNote(e) {
+      e.preventDefault();
+      const tEl = document.getElementById(`feynman-topic-input`);
+      const eEl = document.getElementById(`feynman-explain-input`);
+      const gEl = document.getElementById(`feynman-gap-input`);
+      const fb = document.getElementById(`feynman-feedback`);
+      if (!tEl || !eEl || !fb) return;
+
+      const topic = tEl.value.trim();
+      const explain = eEl.value.trim();
+      const gap = gEl ? gEl.value.trim() : ``;
+
+      if (topic.length < 2 || explain.length < 10) {
+        fb.className = `inline-feedback is-err`;
+        fb.textContent = `عنوان درس و یک توضیح ساده بنویس تا نقطهٔ کور پیدا شود.`;
+        return;
+      }
+
+      if (!appState.feynmanNotes) appState.feynmanNotes = [];
+      appState.feynmanNotes.unshift({ topic, explain, gap });
+      tEl.value = ``;
+      eEl.value = ``;
+      if (gEl) gEl.value = ``;
+      fb.className = `inline-feedback is-ok`;
+      fb.textContent = `توضیح فاینمن ثبت شد! حالا نقطهٔ کورت رو دوباره مرور کن.`;
+      renderFeynmanList();
+      saveState();
+    }
+
+    function renderFeynmanList() {
+      const list = document.getElementById(`feynman-list`);
+      if (!list) return;
+      const items = appState.feynmanNotes || [];
+      if (items.length === 0) {
+        list.innerHTML = `<p class="section-desc" style="font-size: 0.85rem;">هنوز تمرینی ثبت نشده؛ یک موضوع علمی را به زبان کودک ۱۲ ساله بنویس.</p>`;
+        return;
+      }
+      list.innerHTML = items.map(item => `
+        <div class="quote-item" style="border: var(--border-soft);">
+          <strong>${escapeHtml(item.topic)}</strong>
+          <p>${escapeHtml(item.explain)}</p>
+          ${item.gap ? `<span class="badge badge-ochre">نقطه کور: ${escapeHtml(item.gap)}</span>` : ``}
+        </div>
+      `).join(``);
+    }
+
+    /* 3 & 4. Active Recall & Blurting */
+    function loadBlurtPassage(idxStr) {
+      const idx = parseInt(idxStr, 10) || 0;
+      const p = BLURT_PASSAGES[idx] || BLURT_PASSAGES[0];
+      const txtEl = document.getElementById(`blurt-source-text`);
+      const resEl = document.getElementById(`blurt-result-box`);
+      if (txtEl) txtEl.textContent = p.text;
+      if (resEl) resEl.style.display = `none`;
+      toggleBlurtSource(true);
+    }
+
+    function toggleBlurtSource(show) {
+      const box = document.getElementById(`blurt-source-box`);
+      if (!box) return;
+      box.style.opacity = show ? `1` : `0.08`;
+      box.style.filter = show ? `none` : `blur(8px)`;
+    }
+
+    function checkBlurtingRecall() {
+      const sel = document.getElementById(`blurt-passage-select`);
+      const sheet = document.getElementById(`blurt-sheet-input`);
+      const resBox = document.getElementById(`blurt-result-box`);
+      if (!sel || !sheet || !resBox) return;
+
+      const idx = parseInt(sel.value, 10) || 0;
+      const passage = BLURT_PASSAGES[idx] || BLURT_PASSAGES[0];
+      const recalled = sheet.value.trim();
+
+      if (recalled.length < 5) {
+        resBox.style.display = `block`;
+        resBox.innerHTML = `<span class="inline-feedback is-err">اول کتاب رو ببند و هر چی یادت مونده رو در برگه سفید بنویس!</span>`;
+        return;
+      }
+
+      toggleBlurtSource(true);
+      const hit = passage.keywords.filter(k => recalled.includes(k));
+      const missed = passage.keywords.filter(k => !recalled.includes(k));
+
+      resBox.style.display = `block`;
+      resBox.innerHTML = `
+        <strong>گزارش بازیابی فعال:</strong>
+        <p style="margin-top: var(--space-xs); color: var(--positive);">موارد یادآوری‌شده (${hit.length} از ${passage.keywords.length}): ${hit.length ? hit.join(`، `) : `—`}</p>
+        <p style="margin-top: var(--space-xs); color: var(--tertiary);">موارد جاافتاده برای مرور مجدد: ${missed.length ? missed.join(`، `) : `آفرین! همه کلمات کلیدی رو نوشتی.`}</p>
+      `;
+    }
+
+    /* 5 & 6. Spaced Repetition Chart + Leitner Box */
+    function renderForgettingChart() {
+      const canvas = document.getElementById(`forgetting-curve-chart`);
+      if (!canvas || !window.Chart) return;
+      if (forgettingChart) {
+        forgettingChart.destroy();
+      }
+      const styles = getComputedStyle(document.documentElement);
+      const c1 = styles.getPropertyValue(`--data-1`).trim();
+      const c1Fill = styles.getPropertyValue(`--data-1-fill`).trim();
+      const c3 = styles.getPropertyValue(`--data-3`).trim();
+      const c3Fill = styles.getPropertyValue(`--data-3-fill`).trim();
+      forgettingChart = new Chart(canvas, {
+        type: `line`,
+        data: {
+          labels: [`روز ۱`, `روز ۳`, `روز ۵`, `روز ۷`, `روز ۱۰`, `روز ۱۴`],
+          datasets: [
+            {
+              label: `بدون مرور (منحنی فراموشی)`,
+              data: [100, 46, 30, 22, 16, 12],
+              borderColor: c3,
+              backgroundColor: c3Fill,
+              tension: 0.35,
+              borderWidth: 2.5
+            },
+            {
+              label: `با مرور فاصله‌دار (روز ۱، ۳، ۷، ۱۴)`,
+              data: [100, 88, 84, 93, 90, 96],
+              borderColor: c1,
+              backgroundColor: c1Fill,
+              tension: 0.3,
+              borderWidth: 3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { font: { family: `Vazirmatn` } }
+            }
+          },
+          scales: {
+            y: {
+              min: 0,
+              max: 100,
+              ticks: { callback: val => `${val}%` }
+            }
+          }
+        }
+      });
+    }
+
+    function renderLeitnerUI() {
+      const counts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      DEFAULT_LEITNER_CARDS.forEach(c => {
+        const b = appState.leitnerBoxes[c.id] || 1;
+        counts[b] = (counts[b] || 0) + 1;
+      });
+      [1, 2, 3, 4].forEach(n => {
+        const el = document.getElementById(`l-box-${n}`);
+        if (el) el.textContent = counts[n];
+      });
+
+      const card = DEFAULT_LEITNER_CARDS[currentLeitnerIdx] || DEFAULT_LEITNER_CARDS[0];
+      const boxNum = appState.leitnerBoxes[card.id] || 1;
+      const badge = document.getElementById(`leitner-card-badge`);
+      const qEl = document.getElementById(`leitner-card-q`);
+      const aEl = document.getElementById(`leitner-card-a`);
+
+      if (badge) badge.textContent = `خانه ${boxNum} (${boxNum === 1 ? `روز ۱` : boxNum === 2 ? `روز ۳` : boxNum === 3 ? `روز ۷` : `روز ۱۴`})`;
+      if (qEl) qEl.textContent = card.q;
+      if (aEl) {
+        aEl.textContent = card.a;
+        aEl.style.display = leitnerRevealed ? `block` : `none`;
+      }
+    }
+
+    function flipLeitnerCard() {
+      leitnerRevealed = !leitnerRevealed;
+      renderLeitnerUI();
+    }
+
+    function answerLeitner(known) {
+      const card = DEFAULT_LEITNER_CARDS[currentLeitnerIdx];
+      if (!card) return;
+      const curBox = appState.leitnerBoxes[card.id] || 1;
+      appState.leitnerBoxes[card.id] = known ? Math.min(4, curBox + 1) : 1;
+      leitnerRevealed = false;
+      currentLeitnerIdx = (currentLeitnerIdx + 1) % DEFAULT_LEITNER_CARDS.length;
+      renderLeitnerUI();
+      saveState();
+    }
+
+    /* 7. Interleaving Planner */
+    function toggleInterleaveSubject(subject, btn) {
+      const msg = document.getElementById(`interleave-msg`);
+      if (selectedInterleaveSubjects.includes(subject)) {
+        if (selectedInterleaveSubjects.length <= 2) {
+          if (msg) {
+            msg.className = `inline-feedback is-err`;
+            msg.textContent = `برای روش ترکیبی حداقل ۲ درس متفاوت لازم است.`;
+          }
+          return;
+        }
+        selectedInterleaveSubjects = selectedInterleaveSubjects.filter(s => s !== subject);
+        if (btn) btn.classList.remove(`is-active`);
+      } else {
+        selectedInterleaveSubjects.push(subject);
+        if (btn) btn.classList.add(`is-active`);
+      }
+      if (msg) msg.textContent = ``;
+      buildInterleavingPlan();
+    }
+
+    function buildInterleavingPlan() {
+      const sel = document.getElementById(`interleave-hours-select`);
+      const container = document.getElementById(`interleave-timeline`);
+      if (!sel || !container) return;
+      const hours = parseInt(sel.value, 10) || 4;
+      const blocks = hours * 2;
+      let html = ``;
+      for (let i = 0; i < blocks; i++) {
+        const subj = selectedInterleaveSubjects[i % selectedInterleaveSubjects.length];
+        const tone = `tone-${(i % selectedInterleaveSubjects.length) + 1}`;
+        const startMin = i * 30;
+        const h1 = Math.floor(startMin / 60);
+        const m1 = String(startMin % 60).padStart(2, `0`);
+        html += `
+          <div class="interleave-block ${tone}">
+            <span style="font-size: var(--label-size); font-family: var(--font-num);">بلوک ${i + 1} · ساعت ${h1}:${m1}</span>
+            <span>${escapeHtml(subj)}</span>
+            <span style="font-size: 0.78rem; font-weight: 500;">۲۵ دق تمرکز + ۵ دق تنفس</span>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    /* ==================== UTILITIES ==================== */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function toPersianDigits(num) {
+      return String(num).replace(/\d/g, d => `۰۱۲۳۴۵۶۷۸۹`[d]);
+    }
+
+    /* ==================== INITIALIZATION ==================== */
+    document.addEventListener(`keydown`, e => {
+      if (e.key === `Escape`) {
+        closeDrawer();
+        const panel = document.getElementById(`search-results-panel`);
+        if (panel) panel.classList.remove(`is-open`);
+      }
+    });
+
+    document.addEventListener(`click`, e => {
+      const wrap = document.querySelector(`.search-wrap`);
+      const panel = document.getElementById(`search-results-panel`);
+      if (wrap && panel && !wrap.contains(e.target)) {
+        panel.classList.remove(`is-open`);
+      }
+    });
+
+    async function initApp() {
+      await loadInitialState();
+
+      renderQuotesFeed();
+      renderPodcastEpisodes();
+      selectPodcastEpisode(0);
+      renderPodcastIdeas();
+      renderVideosGrid();
+      selectVideo(0);
+      renderVlogsGrid();
+      updatePagesUI();
+      renderBooksGrid();
+      renderMindmap();
+      renderAboutMessages();
+      updatePomodoroDisplay();
+      renderFeynmanList();
+      loadBlurtPassage(`0`);
+      renderLeitnerUI();
+      buildInterleavingPlan();
+
+      if (appState.activeTab && document.getElementById(`view-${appState.activeTab}`)) {
+        navigateTo(appState.activeTab);
+      } else {
+        navigateTo(`home`);
+      }
+
+      if (window.lucide) window.lucide.createIcons();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
